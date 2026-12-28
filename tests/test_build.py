@@ -39,6 +39,15 @@ class SiteTests(unittest.TestCase):
                     target /= "index.html"
                 self.assertTrue(target.is_file(), f"{page.name} links to missing {url}")
 
+    def test_portraits_keep_looping(self):
+        for name in ("laptop-thumbs", "waiving"):
+            with self.subTest(name=name):
+                webp = (build.ROOT / "assets/art" / f"{name}.webp").read_bytes()
+                # The WebP ANIM chunk has four background bytes then a loop count.
+                start = webp.index(b"ANIM\x06\x00\x00\x00") + 8
+                self.assertEqual(webp[start + 4 : start + 6], b"\x00\x00")
+                self.assertGreater(webp.count(b"ANMF"), 1)
+
     def test_post_categories_and_archive(self):
         posts = self.site.parent / "posts"
         posts.mkdir()

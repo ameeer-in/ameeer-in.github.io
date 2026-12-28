@@ -61,7 +61,7 @@ function draw() {
     poster(ctx, night);
     return;
   }
-  playfield(ctx, state, night);
+  playfield(ctx, state, night, reduced.matches);
   if (mode === 'playing') {
     text(lives, state.lives + ' lives');
     text(points, String(state.score).padStart(5, '0'));

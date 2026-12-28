@@ -1,6 +1,7 @@
 // The rope stretches from a fixed anchor. Move the rider as a rigid figure.
 (() => {
   const link = document.querySelector(".slinger");
+  const arcade = document.querySelector("#arcade");
   const rider = link.querySelector(".web-rider");
   const lines = link.querySelectorAll(".web-line");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -40,7 +41,7 @@
     x = y = 0;
     rider.removeAttribute("transform");
     for (const line of lines) line.setAttribute("d", "M50 " + anchor + "L50 101");
-    link.classList.remove("moving");
+    link.classList.remove("moving", "ready");
   }
 
   // Closed-form damped spring. A slower sideways swing than vertical bounce
@@ -67,7 +68,8 @@
     cancelAnimationFrame(frame);
     measure();
     suppressClick = false;
-    drag = {id: e.pointerId, px: e.clientX, py: e.clientY, x, y, time: e.timeStamp, vx: 0, vy: 0};
+    const threshold = Math.max(40, Math.min(60, innerHeight * .06));
+    drag = {id: e.pointerId, px: e.clientX, py: e.clientY, x, y, time: e.timeStamp, vx: 0, vy: 0, threshold};
     link.setPointerCapture(e.pointerId);
   });
 
@@ -77,6 +79,7 @@
     if (!suppressClick && Math.hypot(dx, dy) < 6) return;
     suppressClick = true;
     link.classList.add("moving");
+    link.classList.toggle("ready", dy >= drag.threshold && dy >= Math.abs(dx) / 2);
     const lastX = x, lastY = y;
     paint(drag.x + dx, drag.y + dy);
     const dt = Math.max(8, e.timeStamp - drag.time) / 1000;
@@ -89,9 +92,19 @@
     if (e.pointerId !== drag?.id) return;
     const {vx, vy, time} = drag;
     drag = null;
+    const visit = e.type === "pointerup" && link.classList.contains("ready");
+    link.classList.remove("ready");
     if (!suppressClick && !x && !y) return;
     const flick = e.type === "pointerup" && e.timeStamp - time < 65;
     spring(flick ? vx : 0, flick ? vy : 0);
+    if (visit) {
+      // A second pull should still scroll after a manual return to the top.
+      if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+      arcade.focus({preventScroll: true});
+      arcade.querySelector(".console").scrollIntoView({
+        behavior: reduced.matches ? "instant" : "smooth", block: "center"
+      });
+    }
   }
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
     link.addEventListener(type, release);

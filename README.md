@@ -24,7 +24,7 @@ The MP3 stays outside the site. The preview serves byte ranges for seeking. The 
 - **Blog** entries live in `content/posts/`. Save as `YYYY-MM-DD-short-title.md` with the header below. Omit `category` for Tech. Use `category: life` for Life. Keep existing slugs stable for the archive and RSS at `/index.xml`.
 - **Subway Thoughts** are Markdown files under `content/thoughts/`. Add `002.md`, then `003.md`, and so on. A single sentence is enough. Optional front matter accepts `date` and `source`. Files sort by filename in reverse order. The homepage shows the latest thought.
 - **Books** live in `content/books.json`. Add an object with `title`, `author` and `status` of `read`, `reading` or `want`. Optional fields include `finished` (YYYY-MM or YYYY-MM-DD), `rating` (1–5) and `review`. The first entry marked `reading` appears on the homepage. Otherwise the first item in the file appears. The first-read marker and island illustration belong to the Christie entry.
-- **Layout** lives in `templates/`, the section builders in `build.py` and styling in `assets/css/main.css`. The portrait animations play twice and reduced motion uses stills. The local Figtree, Bangers and Caveat fonts include their licenses under `assets/fonts/`.
+- **Layout** lives in `templates/`, the section builders in `build.py` and styling in `assets/css/main.css`. The portrait animations loop continuously. Visitors who prefer reduced motion see stills. The local Figtree, Bangers and Caveat fonts include their licenses under `assets/fonts/`.
 
 A new Life post can look like this.
 
@@ -41,6 +41,8 @@ Write the post here.
 ```
 
 ## Play Web Rush
+
+Pull the hanging character down and release when the Arcade prompt appears. A short tug makes him bounce. You can also tap him or use Enter to jump to the game.
 
 Use ↑ and ↓ or W and S. Hold Space to fire. Pause with P or Escape. On touchscreens, drag up and down on the scene to move and fire or use the separate buttons. Shoot red missiles, dodge striped ones, collect hearts and aim for Mothball. A high score and theme preference are stored in the browser.
 

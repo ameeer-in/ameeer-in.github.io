@@ -25,137 +25,115 @@ function sprite(rows, palette = colors) {
   });
 }
 
-// Two scales of the same pose. The close-up has room for the mask's web
-// and lens rims. The moving figure needs a clean outline at just 23 × 21.
+// Each suit uses the same silhouettes. Swap the mask, lens rims and emblem.
 const suits = [
-  {k:ink, a:'#ffae81', h:'#ff6154', r:'#f63240', d:'#d32239', j:'#99142f',
-   e:'#8d1c38', i:ink, w:'#fffef6', t:'#b1def9', f:'#fd4351', z:'#9f1436',
-   m:'#509dff', b:'#275acc', n:'#203383', s:ink},
-  {k:'#090c1c', a:'#8693b5', h:'#43506e', r:'#272942', d:'#191b32', j:'#111426',
-   e:'#ab253e', i:'#ff2949', w:'#fffef6', t:'#b6e5ff', f:'#ff3047', z:'#a1193d',
-   m:'#535d89', b:'#303353', n:'#1c1d34', s:'#ff3047'},
+  {k: ink, h: '#ff8972', r: '#ff3043', d: '#be1437', i: ink,
+   w: '#fffef6', c: '#b4e6ff', b: '#2460df', n: '#1b3282',
+   g: '#ff3043', e: '#9e1e38', s: ink, a: '#bc1337'},
+  {k: '#08091a', h: '#536088', r: '#22253d', d: '#111328', i: '#ff2545',
+   w: '#fffef6', c: '#b4e6ff', b: '#353853', n: '#18192e',
+   g: '#ff2545', e: '#962343', s: '#ff2545', a: '#ba1238'},
 ];
 
-const mask = [
-  '.........kkkkkkkkk.........',
-  '.......kkaaaaahhhhkkk......',
-  '.....kkaaahhhhehhhhhdkk....',
-  '....kaaehhhhheeehhhhhedk...',
-  '...kahhheeeeerreeeeeerdk...',
-  '..kahhrreerrrrrerrrrerrdk..',
-  '..khhheeeeerrrrerrreeeridk.',
-  '.khiieerrrreeeeeeeerriiidk.',
-  '.khiiiirrrrrerrrereriiiiidk',
-  'khriiiiiireeeerreeriiiiwidk',
-  'krriiwwiiiiireeeeeiiiwwiidk',
-  'keeiiwwwwwiiiireeiiiwwwiiek',
-  'krriiwwwwwwwiiireiiwwwwiidk',
-  'krdiiwwwwwwwwiiieiiwwwwiidk',
-  'kddditwwwwwwwwiieiiwwwwiirk',
-  '.keeiitwwwwwwwiieiitwwtiirk',
-  '.kdddiitwwwwwtiidriitttiiek',
-  '..kddiiitttttiieeriiiiiidk.',
-  '..kjddiiiiiiiideerdeiiiddk.',
-  '...kjjddiiiidrredrrdeejk...',
-  '....kkeeererrreerrreeekk...',
-  '.....kkjedreeeedeeerdkk....',
-  '.......kkjddddeddddjkk.....',
-  '.........kkjjjjjjjkk.......',
-  '...........kkkkkkk.........',
+const hanging = [
+  '.........kkkkk.........',
+  '........khggkgk........',
+  '.......kbkggaabk.......',
+  '......kbbbkkgagbk......',
+  '......knbbggkkbnk......',
+  '.......knnnkkbnk.......',
+  '........kbbnbbk........',
+  '....kkk.kbrgrbk.kkk....',
+  '...khggkkrsrsrkkhggk...',
+  '...kggakbrrsrrbkaggk...',
+  '...kagakbrsssrnkagak...',
+  '....kgggksrsrskgggk....',
+  '.....kaagrrrrrgaak.....',
+  '......kkrrrrrrrkk......',
+  '........kkkkkkk........',
+  '......kkhrrerrdkk......',
+  '....kkhrrerererrdkk....',
+  '...khhrreerereerrddk...',
+  '..khreeiiiieiiiieerdk..',
+  '.khrericcwieiwccirerdk.',
+  '.khriicwwwwiwwwwciirdk.',
+  '.krriwwwwwwiwwwwwwirrk.',
+  'khrriwwwwwiiiwwwwwirrdk',
+  'kheeiwwwwiieiiwwwwieedk',
+  'krrriwwwiireriiwwwirrrk',
+  'krrriwwiirrerriiwwirrrk',
+  'krrriwiirreeerriiwirrrk',
+  'kddriiierrererreiiirddk',
+  '.krrirrerrererrerrirrk.',
+  '.kdrrereerrerreererrdk.',
+  '..kdeerrereeererreedk..',
+  '...kddderrrerrredddk...',
+  '....kkeddddeddddekk....',
+  '......kkdddedddkk......',
+  '........kkkkkkk........',
 ];
 
-// The left fist wraps around the anchor. The other hand shoots to the right.
-const grip = [
-  '..kkkkk..........',
-  '.khhhhfk.........',
-  'khffkffk.........',
-  'kfkkkzfk.........',
-  'kffzkffk.........',
-  'kffzkzzk.........',
-  '.kzzzzfkk........',
-  '..kkkzffkk.......',
-  '...kkhffzkk......',
-  '....kkzzbbkk.....',
-  '.....kkmmbbkk....',
-  '......kkmbbbkk...',
-  '.......kknnbbkk..',
-  '........kkknbbkk.',
-  '..........kkkkkkk',
-];
-const reach = [
-  '.................kkk..',
-  '...............kkffk..',
-  '..............kffkk...',
-  '..kkkkkkkkkkkkffzkkkk.',
-  'kkbbbbmbbkffhffkzfffkk',
-  'knnnbbbbbkffzzffzkkk..',
-  '.kkknnnnnkzzkkkffk....',
-  '...kkkkkkkkk...kkk....',
-];
-const swingPose = [
-  '.............kkkkkkkkkkk..........',
-  '............krrrrrrrrrrrk.........',
-  '...........kmbrdrrrrrrrrk.........',
-  '..........kmbrrsrrrsrrrsk.........',
-  '..........kbbrrrsrrsrrsrdk........',
-  '.........knnbrrsrsssssrsdk........',
-  '.........knnddrrssrsrssrdk........',
-  '..kkk....knnddrrsrsssrsrdk..kkkk..',
-  '.kfffk...knnddrsrsrsrsrsdk.kmmmbk.',
-  '.khffk...kkbbdrrrsrrrsrdkkkmbbbbk.',
-  '.kffzzkkkbbnnrrrrrrrdddkmbbbbbnk..',
-  '..kfzzznnbbbnnnkkkkkkmbbbbnbbnk...',
-  '...kzkkbnbbbnnnbbbbbbbbbnnnkkk....',
-  '...kk.knbbbnnkkknnnbnnnkkkffk.....',
-  '......knnnnkk...kkkkkkkkkffzk.....',
-  '.......kkkk............khffzk.....',
-  '......................khffzzk.....',
-  '......................kfffzkk.....',
-  '.......................kffzzk.....',
-  '.......................kzzffzk....',
-  '........................kkkkkk....',
+const flightMask = [
+  '.....kkkkkk....',
+  '...kkhhhhrrkk..',
+  '..khrrrrrrrrdk.',
+  '.khriirrrrriik.',
+  '.kriwiiirriwik.',
+  'kdriwwwiiiwwidk',
+  'kdriwwwwiiwwidk',
+  'kdricwwiriwcidk',
+  '.kddiiiiriiidk.',
+  '..kddrrrrrrdk..',
+  '...kkdddddkk...',
+  '.....kkkkk.....',
 ];
 
-const runner = [
-  '..........kkkkkk.......',
-  '........kkhaahrdkk.....',
-  '.......khrrrerrrrdk....',
-  '......khrrrrerrriik....',
-  '......kriirrerriwiik...',
-  '......kriwiireiwwiik...',
-  '......kriwwwiiiwwiik...',
-  '......kriwwwwiiwwiik...',
-  '......kditwwtiiwtidk...',
-  '.......kdiiiidiiidk....',
-  '........kkddrerdkk.....',
-  '....kkkkkkkjjjkkk...kk.',
-  '...khffbbrssrssrbkkkfk.',
-  '...kzzknbrrsssnnbffzffk',
-  '....kk.knrdssrdkkkzzkk.',
-  '.kkk...knbrrrdk...kk...',
-  'kffkkkbbbnnkkbmbbk.....',
-  'kzzbnbbnnkk.kkbbnk.....',
-  '.kzkkkkkk....kzzk......',
-  '..k..........kzffk.....',
-  '..............kkkk.....',
+// The arms follow the fire button. The boots kick independently.
+const resting = [
+  '...kkk...................',
+  '..kgggkkkkkkkkkkk........',
+  '..kgggbbbrrrrrrnbk.......',
+  '...kkkknbrsrsrgnbgk......',
+  '......kbbrssrrnkggk......',
+  '.....kbbgggggnk.kk.......',
 ];
+const shooting = [
+  '...kkk..............kk...',
+  '..kgggkkkkkkkkkkkkkkgk...',
+  '..kgggbbbrrrrrrbbbbggggk.',
+  '...kkkknbrsrsrgnnngggkk..',
+  '......kbbrssrrnkkkkkk....',
+  '.....kbbgggggnk..........',
+];
+const kick = [
+  '.kk.kbbbnkkbbbbbk........',
+  'kggkbbnnk..knnnbk........',
+  'kggbbnkk....kgak.........',
+  '.kagnk......kgggk........',
+  '..kkk........kkk.........',
+];
+const tuck = [
+  '....kbbnnkkbbbbbk........',
+  '..kkbbnnk.knnnbbk........',
+  '.kggbnkk...kagkk.........',
+  'kgggnk....kggk...........',
+  '.kkkk......kk............',
+];
+
 const heroes = suits.map(palette => {
-  const [head, fist, hand, body] = [mask, grip, reach, swingPose].map(rows => sprite(rows, palette));
-  const cover = layer(44, 43, ctx => {
-    ctx.drawImage(fist, 0, 10);
-    ctx.drawImage(hand, 21, 21);
-    ctx.drawImage(body, 2, 22);
-    ctx.drawImage(head, 8, 0);
-  });
-  const tucked = runner.slice();
-  tucked.splice(11, 5,
-    '....kkkkkkkjjjkkk......',
-    '...khffbbrssrssrbkk....',
-    '...kzzknbrrsssnnbbk....',
-    '....kk.knrdssrdkffzk...',
-    '.kkk...knbrrrdkkzzzk...',
-  );
-  return {cover, ready: sprite(tucked, palette), firing: sprite(runner, palette)};
+  const cover = sprite(hanging, palette);
+  const head = sprite(flightMask, palette);
+  function pose(arms, legs) {
+    return layer(25, 21, ctx => {
+      ctx.drawImage(sprite([...arms, ...legs], palette), 0, 10);
+      ctx.drawImage(head, 5, 0);
+    });
+  }
+  return {
+    cover,
+    ready: [pose(resting, kick), pose(resting, tuck)],
+    firing: [pose(shooting, kick), pose(shooting, tuck)],
+  };
 });
 
 export const rocket = sprite([
@@ -348,25 +326,22 @@ export function city(night) {
 }
 
 export function poster(ctx, night) {
-  // A line to a high anchor, silk trailing in the wind.
-  for (let y = 0; y < 68; y++) {
-    const x = Math.round(2 + .16*y);
-    rect(ctx, ink, x, y, 3, 1);
-    rect(ctx, white, x, y, 2, 1);
-  }
-  for (let x = 85; x < 99; x++) rect(ctx, white, x, 91 + Math.sin(x*.4)*1.4, 1, 2);
-  ctx.drawImage(web, 96, 87, 12, 8);
-  ctx.drawImage(heroes[Number(night)].cover, 4, 40, 88, 86);
+  // The hero dangles from the same web as the homepage shortcut.
+  rect(ctx, ink, 43, 0, 4, 26);
+  rect(ctx, white, 44, 0, 2, 26);
+  ctx.drawImage(heroes[Number(night)].cover, 10, 21, 69, 105);
+  star(ctx, 90, 86, 3);
+  star(ctx, 98, 80, 1);
   ctx.drawImage(rocket, 255, 84, 34, 16);
   ctx.drawImage(rocket, 232, 103);
   ctx.drawImage(title, 77, 22);
-  star(ctx, 63, 35, 2);
+  star(ctx, 68, 35, 2);
   star(ctx, 237, 17, 3);
   star(ctx, 245, 13, 1);
-  star(ctx, 45, 123, 2);
+  star(ctx, 19, 130, 2);
 }
 
-export function playfield(ctx, state, night) {
+export function playfield(ctx, state, night, reduced) {
   const { t, lives, y, boss, shots, threats, sparks, hurt } = state;
   for (const item of threats) {
     const icon = item.kind === 'heart' ? heart : item.kind === 'armor' ? armored : rocket;
@@ -378,7 +353,7 @@ export function playfield(ctx, state, night) {
     ctx.drawImage(icon, x-Math.floor(icon.width/2), y-4);
   }
   for (const shot of shots) {
-    ctx.drawImage(web, Math.round(shot.x)-4, Math.round(shot.y)-1);
+    ctx.drawImage(web, Math.round(shot.x)-4, Math.round(shot.y)-2);
   }
   if (boss) {
     const x = Math.round(boss.x), y = Math.round(boss.y);
@@ -392,7 +367,8 @@ export function playfield(ctx, state, night) {
     star(ctx, 52, y-9, 2);
   }
   const hero = heroes[Number(night)];
-  ctx.drawImage(state.reload > 0 ? hero.firing : hero.ready, 31, Math.round(y)-10);
+  const pose = state.reload > 0 ? hero.firing : hero.ready;
+  ctx.drawImage(pose[reduced ? 0 : Math.floor(t * 4) % 2], 31, Math.round(y)-10);
   for (const p of sparks) rect(ctx, p.color, p.x, p.y, 2, 2);
   rect(ctx, ink, 0, 0, 320, 15);
   for (let i = 0; i < 4; i++) {
