@@ -44,7 +44,13 @@ Write the post here.
 
 Pull the hanging character down and release when the Arcade prompt appears. A short tug makes him bounce. You can also tap him or use Enter to jump to the game.
 
-Use ↑ and ↓ or W and S. Hold Space to fire. Pause with P or Escape. On touchscreens, drag up and down on the scene to move and fire or use the separate buttons. Shoot red missiles, dodge striped ones, collect hearts and aim for Mothball. A high score and theme preference are stored in the browser.
+Use ↑ and ↓ or W and S to move. Hold Space to fire. Pause with P or Escape. On touchscreens, slide between the arrows with your left thumb while holding Web with your right. You can also drag on the scene to move and fire with one finger.
+
+1. **Rooftops** - Survive for 20 seconds, then take down Mothball.
+2. **Star Chase** - Fly through five gold stars, then dodge Voltwing's split shots.
+3. **Blackout** - Web 42 red missiles, then lead your shots against Nightfang. Leave the dashed line before the beam fires.
+
+Red missiles can be shot down. Dodge the striped ones and collect hearts to recover. Select the central button to advance, resume or retry. Enter activates the focused button. After a loss in level two or three, **Retry level** restores your score at the start of that level. **Start over** resets the campaign. The browser saves your high score and theme preference.
 
 ## Verify and publish
 
@@ -54,4 +60,6 @@ node tests/arcade.mjs
 python3 build.py
 ```
 
-The optional game test uses Node 22.12+ and exercises win and loss at three frame rates. The Pages workflow runs only the Python build and deploys `site/` on pushes to `main` or manual dispatch. Keep generated output out of Git.
+The optional game test uses Node 22.12+ and exercises all three levels at three frame rates. With a preview running and Playwright and Chromium installed, `node tests/arcade-browser.cjs` checks that holding or repeatedly pressing Fire cannot restart the game. It uses localhost port 8000 by default. Set `PORT` to test another local preview.
+
+The Pages workflow runs only the Python build and deploys `site/` on pushes to `main` or manual dispatch. Keep generated output out of Git.

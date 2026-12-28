@@ -193,6 +193,65 @@ export const moth = sprite([
   '........kkk..kk..kkk.......',
 ]);
 
+// Mirror the wings around the last pixel of each row.
+function wings(rows) {
+  return sprite(rows.map(row => row + [...row.slice(0, -1)].reverse().join('')));
+}
+const voltwing = wings([
+  '........kk....',
+  'kk......kyk...',
+  'kwkk.....kok.k',
+  'kcwwkk..kkykyy',
+  '.kcccwkkoyywyy',
+  '..kbcckyywwyyk',
+  '...kblkoyykkky',
+  '.kkwckkookkuuk',
+  'kwwcbkkykkwcku',
+  'kcckkbkkykkcck',
+  'kkk..kkkooukkk',
+  '....kckkkkyyyy',
+  '...kck..kkukkk',
+  '...kk..kkkoyyy',
+  '.......kykkook',
+  '......kkk..kky',
+  '............kk',
+]);
+const nightfang = wings([
+  '...kk..kk.....',
+  '..krk..kwk....',
+  '.krdk..klwk.kk',
+  '.kdfkk.kkwkkdr',
+  'krdrfrkkbrdrfr',
+  'krkrrkkbbkrdrk',
+  'kdkdrkbbukkrkk',
+  'kdkdrkuuykukuu',
+  'kdkdkkuuyyykuu',
+  'kkkdkdkuooyyku',
+  'k..kkrrkuukkuk',
+  '....kkdrkkkrrr',
+  '....k.kdkwlkkk',
+  '.......kkkwkrd',
+  '........kkkkud',
+  '...........kku',
+  '.............k',
+]);
+const bosses = [moth, voltwing, nightfang];
+const token = sprite([
+  '......k......',
+  '.....kwk.....',
+  '.....kwk.....',
+  '....kwyyk....',
+  '.kkkkwyykkkk.',
+  'kwwwwyyyyyyyk',
+  '.koyyyyyyyok.',
+  '..koyyyyyok..',
+  '...kyyyyok...',
+  '..kyyoooyok..',
+  '..kyokkkook..',
+  '..kkk...kkk..',
+]);
+const icons = {star: token, heart, armor: armored, rocket};
+
 // Block lettering, slanted one pixel per row with an ink edge and dropped shadow.
 const letters = {
   W: ['10001','10001','10001','10101','10101','11111','01010'],
@@ -239,7 +298,18 @@ function star(ctx, x, y, size) {
   rect(ctx, white, x, y-size, 1, 2*size+1);
 }
 
-export function city(night) {
+export function city(night, level = 0) {
+  const tones = [
+    night ? ['#17203e','#283369','#3d4192','#71449b','#bf5999','#fa8b86']
+          : ['#4e61af','#a779be','#e885a3','#ff9579','#ffb36b','#ffe598'],
+    ['#132055','#163887','#1767a4','#2099b5','#63d9cf','#ffefad'],
+    ['#110f2e','#291447','#571856','#9e2b5a','#e94e54','#ffae63'],
+  ][level];
+  const buildings = [
+    night ? ['#94589a','#554581','#302d63'] : ['#d67883','#945b90','#51427b'],
+    ['#3e94a8','#2e547f','#252d5f'],
+    ['#b8355e','#68224f','#351b42'],
+  ][level];
   // Seeded placement keeps the rooftops in the same place between themes.
   let seed = 57;
   function rand(max) {
@@ -247,9 +317,6 @@ export function city(night) {
     return Math.floor(seed / 2147483647 * max);
   }
   const sky = layer(320, 160, ctx => {
-    const tones = night
-      ? ['#17203e','#283369','#3d4192','#71449b','#bf5999','#fa8b86']
-      : ['#4e61af','#a779be','#e885a3','#ff9579','#ffb36b','#ffe598'];
     const dusk = ctx.createLinearGradient(0, 0, 0, 115);
     tones.forEach((c, i) => dusk.addColorStop(i / 5, c));
     for (let y = 0; y < 160; y+=4) rect(ctx, dusk, 0, y, 320, 4);
@@ -258,7 +325,20 @@ export function city(night) {
       if (i % 13 === 0) star(ctx, x, y, 1);
       else rect(ctx, '#fff9', x, y, 1, 1);
     }
-    if (night) {
+    if (level === 1) {
+      for (const [x,y] of [[65,26],[173,43],[263,18],[247,66]]) {
+        for (let i = 0; i < 12; i++) rect(ctx, '#bcfbff77', x+2*i, y-i, 2, 1);
+        star(ctx, x, y, 2);
+      }
+      disc(ctx, '#c5f8ff', 211, 32, 14);
+      disc(ctx, '#1a488e', 216, 28, 13);
+    } else if (level === 2) {
+      disc(ctx, '#fe466066', 181, 54, 30);
+      disc(ctx, '#ff7c5d', 181, 54, 26);
+      disc(ctx, '#ffdac0', 181, 54, 24);
+      disc(ctx, '#1c1034', 181, 53, 23);
+      star(ctx, 164, 71, 3);
+    } else if (night) {
       disc(ctx, '#ffecd4', 259, 35, 19);
       disc(ctx, '#f9dbca', 251, 29, 4);
       disc(ctx, '#f9dbca', 263, 44, 6);
@@ -271,13 +351,12 @@ export function city(night) {
     for (const [x, y] of [[-8,17],[36,28],[180,9],[233,42],[273,50],[-7,96],[202,83],[65,88]]) {
       for (let i = 0; i < 3; i++) {
         const cx = x+rand(32), width = 15 + rand(26);
-        rect(ctx, night ? '#91529f' : '#ffc3ae', cx, y+i*3, width, 3);
-        rect(ctx, night ? '#b369a6' : '#ffddac', cx-4, y+i*3+3, width+9, 1);
+        rect(ctx, level ? '#1619443d' : night ? '#91529f' : '#ffc3ae', cx, y+i*3, width, 3);
+        rect(ctx, level ? '#fff5e849' : night ? '#b369a6' : '#ffddac', cx-4, y+i*3+3, width+9, 1);
       }
     }
   });
-  const layers = [night ? '#94589a' : '#d67883', night ? '#554581' : '#945b90',
-    night ? '#302d63' : '#51427b', ink].map((color, depth) => layer(480, 160, ctx => {
+  const layers = [...buildings, ink].map((color, depth) => layer(480, 160, ctx => {
       let x = 0;
       while (x < 480) {
         const w = 9+depth*5+rand(11), y = 112+depth*12-rand(27);
@@ -343,21 +422,35 @@ export function poster(ctx, night) {
 
 export function playfield(ctx, state, night, reduced) {
   const { t, lives, y, boss, shots, threats, sparks, hurt } = state;
+  if (boss?.beam) {
+    const row = Math.round(boss.beamY);
+    if (boss.beam === 'warning') {
+      rect(ctx, '#ef163b69', 0, row-5, 320, 11);
+      for (let x = 0; x < 320; x += 10) {
+        rect(ctx, ink, x, row-1, 7, 3);
+        rect(ctx, gold, x, row, 7, 1);
+      }
+    } else {
+      rect(ctx, '#fb2047', 0, row-5, 320, 11);
+      rect(ctx, gold, 0, row-3, 320, 7);
+      rect(ctx, white, 0, row-1, 320, 3);
+    }
+  }
   for (const item of threats) {
-    const icon = item.kind === 'heart' ? heart : item.kind === 'armor' ? armored : rocket;
+    const icon = icons[item.kind];
     const x = Math.round(item.x), y = Math.round(item.y);
-    if (icon === heart) {
+    if (icon === heart || icon === token) {
       disc(ctx, white, x, y, 8);
       star(ctx, x+6, y-7, 2);
     }
-    ctx.drawImage(icon, x-Math.floor(icon.width/2), y-4);
+    ctx.drawImage(icon, x-Math.floor(icon.width/2), y-icon.height/2);
   }
   for (const shot of shots) {
     ctx.drawImage(web, Math.round(shot.x)-4, Math.round(shot.y)-2);
   }
   if (boss) {
     const x = Math.round(boss.x), y = Math.round(boss.y);
-    ctx.drawImage(moth, x-27, y-17, 54, 34);
+    ctx.drawImage(bosses[state.level], x-27, y-17, 54, 34);
     if (boss.flash > 0) star(ctx, x-18, y, 6);
     rect(ctx, ink, 93, 18, 134, 6);
     rect(ctx, '#ff475e', 94, 19, Math.ceil(132 * boss.hp / boss.max), 4);

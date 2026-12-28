@@ -7,9 +7,19 @@
   <link rel="stylesheet" href="game.css">
   <script type="module" src="game.js"></script>
 </head>
-<body>
+<body class="intro">
   <main aria-label="Web Rush arcade game">
-    <p id="instructions" class="reader">Move with up and down or W and S. Hold space to shoot webs. Dodge striped missiles, catch hearts and defeat Mothball. Press P or Escape to pause.</p>
+    <p id="instructions" class="reader">Use up and down or W and S to move. Hold Space to fire. On touchscreens, use both thumbs or drag on the scene to move and fire. Press P or Escape to pause. Use Enter to activate the selected menu button.</p>
+    <div class="tools">
+      <div class="level"><b id="level">LV 1/3</b><span id="name">Rooftops</span></div>
+      <button id="pause" disabled aria-label="Pause" title="Pause (P)">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>
+      </button>
+      <button id="sound" aria-label="Mute sound" title="Mute sound">
+        <svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path class="on" d="M16 8q3 4 0 8m3-11q6 7 0 14"/><path class="off" d="M16 9l6 6m0-6l-6 6"/></svg>
+      </button>
+      <button id="reset" hidden title="Return to level one"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v7h6"/></svg>Start over</button>
+    </div>
     <div class="stage">
       <canvas width="320" height="160" tabindex="-1" aria-describedby="instructions" aria-label="Web Rush, a side-scrolling web shooter" data-drawn></canvas>
       <div class="hud" hidden>
@@ -17,24 +27,27 @@
         <span id="points">0</span>
         <span id="wave"></span>
       </div>
-      <div id="message" role="status">
-        <strong></strong>
-        <span></span>
+      <div class="menu">
+        <div id="message" role="status" aria-atomic="true">
+          <strong></strong>
+          <span id="score"></span>
+          <span id="tip"></span>
+        </div>
+        <button id="start" aria-describedby="instructions">Play</button>
       </div>
-      <button id="start" aria-describedby="instructions">Play</button>
       <noscript>Turn on JavaScript to play Web Rush.</noscript>
     </div>
     <div class="controls">
-      <button data-action="up" aria-label="Move up"><svg viewBox="0 0 24 24"><path d="M5 11l7-7 7 7M12 4v16"/></svg></button>
-      <button data-action="down" aria-label="Move down"><svg viewBox="0 0 24 24"><path d="M5 13l7 7 7-7M12 4v16"/></svg></button>
-      <span>Move</span>
-      <button data-action="fire" aria-label="Hold to shoot webs"><b>Space</b><i>Web</i></button>
-      <span>Hold to shoot</span>
-      <button id="pause" disabled aria-label="Pause" title="Pause (P)">
-        <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>
-      </button>
-      <button id="sound" aria-label="Mute sound" title="Mute sound">
-        <svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path class="on" d="M16 8q3 4 0 8m3-11q6 7 0 14"/><path class="off" d="M16 9l6 6m0-6l-6 6"/></svg>
+      <div class="pad">
+        <button data-action="up" disabled aria-label="Move up"><svg viewBox="0 0 24 24"><path d="M5 11l7-7 7 7M12 4v16"/></svg></button>
+        <button data-action="down" disabled aria-label="Move down"><svg viewBox="0 0 24 24"><path d="M5 13l7 7 7-7M12 4v16"/></svg></button>
+        <span>Move</span>
+      </div>
+      <div class="hint"><span>Hold to shoot</span><small>or drag on screen</small></div>
+      <button data-action="fire" disabled aria-label="Hold to shoot webs">
+        <b>Space</b>
+        <svg viewBox="0 0 28 28"><path d="M14 1v26M1 14h26M5 5l18 18M5 23 23 5M5 5q5 2 9-4 3 6 9 4-2 6 4 9-6 3-4 9-6-2-9 4-3-6-9-4 2-6-4-9 6-3 4-9ZM9 9q3 1 5-2 2 3 5 2-1 3 2 5-3 2-2 5-3-1-5 2-2-3-5-2 1-3-2-5 3-2 2-5Z"/></svg>
+        <i>Web</i>
       </button>
     </div>
   </main>
