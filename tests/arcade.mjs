@@ -19,6 +19,6 @@ for (const fps of [30, 60, 120]) {
     } else {
       assert.equal(run.result, 'lost');
     }
-    console.log(fps + ' fps, ' + strategy + ' — ' + run.result + ' in ' + run.t.toFixed(1) + 's');
+    console.log(fps + ' fps, ' + strategy + ' - ' + run.result + ' in ' + run.t.toFixed(1) + 's');
   }
 }

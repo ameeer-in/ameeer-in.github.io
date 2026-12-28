@@ -153,7 +153,7 @@ body:has(.hero)::before {
 .section-head {justify-content: space-between; gap: 10px; margin-bottom: 10px}
 h2 {gap: 12px}
 h2 .icon {width: 1.02em; height: 1.02em; stroke-width: 2.4; color: #191a29}
-.more, .listen {gap: 7px; font-weight: 720; font-size: .95rem; color: var(--blue); white-space: nowrap; min-height: 42px}
+.more {gap: 7px; font-weight: 720; font-size: .95rem; color: var(--blue); white-space: nowrap; min-height: 42px}
 .more .arrow {width: 1.12em; transition: transform .15s}
 .more:hover .arrow {transform: translateX(3px)}
 .posts {padding: 0; list-style: none}
@@ -163,8 +163,8 @@ h2 .icon {width: 1.02em; height: 1.02em; stroke-width: 2.4; color: #191a29}
 .posts .open {grid-column: 2; grid-row: 1 / 3; align-self: center; width: 1.15em}
 small {font-size: .87rem; color: var(--muted); font-weight: 540}
 small span::before {content: "·"; padding-inline: .5em}
-.repeat {align-self: center; position: relative; padding: 24px 0 0}
-.repeat h2 {position: absolute; z-index: 1; top: -18px; left: 10px; gap: 6px; font: 700 1.85rem/1 var(--pen); transform: rotate(-6deg); letter-spacing: -.04em}
+.repeat {align-self: center; position: relative; isolation: isolate; min-width: 0}
+.repeat h2 {width: fit-content; margin: 0 0 12px 10px; gap: 6px; font: 700 1.85rem/1 var(--pen); transform: rotate(-6deg); letter-spacing: -.04em}
 .repeat h2 .icon {transform: rotate(12deg); width: .88em}
 .player {padding: 23px 23px 14px; border-radius: 16px; background: var(--surface); border: 2px solid var(--ink); box-shadow: 4px 5px var(--ink)}
 [data-theme=dark] .player {box-shadow: 4px 5px var(--red)}
@@ -188,13 +188,16 @@ small span::before {content: "·"; padding-inline: .5em}
 .transport {gap: 9px; margin-top: 15px; color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums}
 .transport button {display: grid; place-content: center; width: 27px; height: 36px}
 .transport input {min-width: 0; height: 30px; margin: 0; flex: 1; cursor: pointer; accent-color: var(--accent)}
-.listen {display: flex; align-items: center; justify-content: center; gap: 3px; width: fit-content; margin: 0 auto; min-height: 30px; font-size: .83rem}
-.listen .icon {width: 1em}
-.providers {display: flex; justify-content: center; align-items: center; gap: 22px; margin-top: 4px}
-.providers button {font-size: .83rem; font-weight: 720; color: var(--blue); min-height: 34px}
-.providers a {margin: 0}
-.providers :is(button, a):hover {text-decoration: underline; text-underline-offset: 4px}
-#spotify iframe {display: block; border: none; border-radius: 12px}
+.player.spotify {position: relative; padding: 9px; border-radius: 21px}
+.spotify iframe {display: block; width: 100%; border: 0; border-radius: 12px; background: #202020}
+.spotify .vinyl {
+  position: absolute; right: 30px; top: -52px; width: 87px; z-index: -1;
+  box-shadow: 0 0 0 1.5px var(--ink); animation: spin 3s linear infinite paused;
+}
+.spotify.playing .vinyl {animation-play-state: running}
+.spotify .accents {position: absolute; right: 8px; top: -42px; width: 24px; color: var(--red)}
+.spotify.playing .accents {animation: beat .8s ease-in-out infinite alternate}
+@keyframes beat {to {transform: scale(1.18) rotate(7deg)}}
 .feedback {font-size: .82rem}
 .book-row {gap: 24px; padding: 15px 0}
 .book-row img, .book-cover {border-radius: 2px 6px 6px 2px; box-shadow: 1px 2px #e3d5b2, 2px 3px #19243b, 4px 5px #19243b22; flex: none; transition: transform .2s}
@@ -372,7 +375,8 @@ footer span, footer a {gap: 6px}
   .posts strong {font-size: 1.07rem}
   .more {font-size: .88rem}
   .player {padding-inline: 13px}
-  .providers {gap: 12px}
+  .spotify .vinyl {right: 24px; width: 75px; top: -46px}
+  .spotify .accents {right: 3px; width: 21px; top: -36px}
   .vinyl {width: 43px}
   .track p {font-size: .76rem}
   .track h3 {font-size: 1.01rem}

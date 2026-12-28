@@ -16,7 +16,7 @@ Open http://localhost:8000. The server binds to loopback and builds in a tempora
 python3 preview.py --audio "../samples/Am I Dreaming.mp3"
 ```
 
-The MP3 stays outside the site. The preview serves byte ranges for seeking. The public build uses the YouTube link with the selected start time. The **Spotify player** button loads the supplied Spotify frame only on demand. Closing it removes the frame. Spotify controls how much of the track plays. Avoid committing recordings.
+The public build and the default preview use the same compact Spotify player. Press Play in **On repeat** to listen on the page. Spotify may offer a preview depending on the listener’s session and browser. The optional `--audio` preview plays a local file instead. It serves byte ranges for seeking and keeps the MP3 outside the published site.
 
 ## Update the site
 

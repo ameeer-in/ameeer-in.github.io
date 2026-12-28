@@ -1,0 +1,16 @@
+<div class="player">
+  <div class="track">
+    <span class="vinyl" aria-hidden="true"></span>
+    <div><h3>Am I Dreaming</h3><p>Metro Boomin, A$$AP Rocky, Roisee</p></div>
+    <button class="discButton" type="button" aria-label="Play">$play$pause</button>
+  </div>
+  <div class="transport">
+    <button type="button" aria-label="Restart from the beginning" title="Restart from the beginning">$restart</button>
+    <time>0:00</time>
+    <input type="range" min="0" max="256" step="1" value="0" aria-label="Seek in Am I Dreaming">
+    <time>4:16</time>
+  </div>
+  <audio preload="none" src="/preview-track.mp3"></audio>
+  <div class="feedback" role="status"></div>
+</div>
+<script defer src="/assets/js/player.js"></script>

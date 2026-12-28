@@ -3,7 +3,7 @@
   const theme = document.querySelector(".theme");
   const menu = document.querySelector(".mast button.menu");
   const nav = document.querySelector("#nav");
-  const frames = document.querySelectorAll("iframe");
+  const frames = document.querySelectorAll('iframe[src^="/assets/"]');
 
   function syncTheme() {
     const current = root.dataset.theme;

@@ -18,7 +18,7 @@ POSTS = CONTENT / "posts"
 SITE = ROOT / "site"
 PREVIEW_AUDIO = False
 
-SITE_TITLE = "Ameer — Software engineer and writer"
+SITE_TITLE = "Ameer - Software Engineer"
 SITE_TAGLINE = "Ameer’s writing on backend engineering, data systems and life, plus a bookshelf, Subway Thoughts and a tiny arcade."
 SITE_URL = "https://ameeer.in"
 LINKEDIN_URL = "https://www.linkedin.com/in/ameerraja/"
@@ -438,20 +438,13 @@ def render_thoughts() -> str:
 
 
 def music_player() -> str:
-    # The local preview can serve a private audio file outside the published tree.
-    audio = (
-        '<audio preload="none" src="/preview-track.mp3"></audio>'
-        if PREVIEW_AUDIO
-        else ""
-    )
+    if not PREVIEW_AUDIO:
+        return template("player")
     return template(
-        "player",
-        youtube="https://youtu.be/7aUZtDaxS60",
-        audio=audio,
+        "preview-player",
         play=icon("play"),
         pause=icon("pause"),
         restart=icon("restart"),
-        open_icon=icon("open"),
     )
 
 

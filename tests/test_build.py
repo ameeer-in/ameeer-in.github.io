@@ -1,5 +1,6 @@
 """Run with python3 -m unittest discover -s tests."""
 
+import html
 import re
 import tempfile
 import unittest
@@ -22,15 +23,24 @@ class SiteTests(unittest.TestCase):
         index = (self.site / "index.html").read_text()
         self.assertNotIn("preview-track.mp3", index)
         self.assertEqual(list(self.site.rglob("*.mp3")), [])
-        self.assertIn("spotify-template", index)
-        self.assertIn("6Ec5LeRzkisa5KJtwLfOoW", index)
+        self.assertIn("<title>Ameer - Software Engineer</title>", index)
+        self.assertIn('property="og:title" content="Ameer - Software Engineer"', index)
+        self.assertNotIn("<audio", index)
+        self.assertNotRegex(index.lower(), r"youtu(?:be|\.be)")
+        self.assertEqual(index.count('src="https://open.spotify.com/embed/track/6Ec5LeRzkisa5KJtwLfOoW?'), 1)
+        self.assertIn("encrypted-media", index)
+        self.assertNotIn('id="spotify-template"', index)
         self.assertTrue((self.site / ".nojekyll").exists())
         self.assertEqual((self.site / "CNAME").read_text().strip(), "ameeer.in")
         feed = ET.parse(self.site / "index.xml")
+        self.assertEqual(feed.findtext("channel/title"), "Ameer - Software Engineer")
         self.assertEqual(
             [item.text for item in feed.findall("channel/item/link")],
             [build.SITE_URL + post["url"] for post in build.load_posts()],
         )
+        for path in self.site.rglob("*"):
+            if path.suffix in {".html", ".xml", ".css", ".js", ".svg"}:
+                self.assertNotIn(chr(0x2014), html.unescape(path.read_text()), str(path))
         for page in self.site.rglob("index.html"):
             for url in re.findall(r'(?:href|src|srcset)="(/[^"]*)"', page.read_text()):
                 dest = url.split("#")[0]
@@ -38,6 +48,12 @@ class SiteTests(unittest.TestCase):
                 if dest.endswith("/"):
                     target /= "index.html"
                 self.assertTrue(target.is_file(), f"{page.name} links to missing {url}")
+
+    def test_private_preview_player(self):
+        with patch.object(build, "PREVIEW_AUDIO", True):
+            player = build.music_player()
+        self.assertIn('src="/preview-track.mp3"', player)
+        self.assertNotIn("<iframe", player)
 
     def test_portraits_keep_looping(self):
         for name in ("laptop-thumbs", "waiving"):

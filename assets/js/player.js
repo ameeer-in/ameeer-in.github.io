@@ -1,65 +1,51 @@
 (() => {
   const player = document.querySelector(".player");
+  const frame = player.querySelector("iframe");
+  if (frame) {
+    // The native embed handles all playback. Its status only decorates the sleeve.
+    const origin = new URL(frame.src).origin;
+    window.addEventListener("message", event => {
+      if (event.origin !== origin || event.source !== frame.contentWindow) return;
+      const {type, payload} = event.data ?? {};
+      if (type === "ready") {
+        player.classList.remove("playing");
+        frame.contentWindow.postMessage({command: "load_complete_ack"}, origin);
+      } else if (type === "playback_started") {
+        player.classList.add("playing");
+      } else if (type === "playback_update") {
+        player.classList.toggle("playing", payload?.isPaused === false && !payload.isBuffering);
+      } else if (type === "error") {
+        player.classList.remove("playing");
+      }
+    });
+    return;
+  }
+
+  // Only the optional local preview includes an audio element.
   const audio = player.querySelector("audio");
-  const external = player.querySelector("a.discButton");
-  const play = player.querySelector("button.discButton");
-  const link = player.querySelector(".listen");
+  const play = player.querySelector(".discButton");
   const seek = player.querySelector("input");
   const [elapsed, total] = player.querySelectorAll("time");
   const clock = value => Math.floor(value / 60) + ":" + String(Math.floor(value % 60)).padStart(2, "0");
-  const url = new URL(link.href);
   function refresh(seconds) {
     elapsed.textContent = clock(seconds);
     seek.value = seconds;
     seek.setAttribute("aria-valuetext", clock(seconds));
-    url.searchParams.set("t", Math.floor(seconds) + "s");
-    link.href = external.href = url.href;
-    external.title = "Play on YouTube at " + clock(seconds);
   }
-  // The supplied embed stays inert until a listener chooses Spotify.
-  const spotify = player.querySelector("#spotify");
-  const toggle = player.querySelector(".providers button");
-  const record = player.querySelector("#record");
-  toggle.hidden = false;
-  toggle.addEventListener("click", () => {
-    const opening = spotify.hidden;
-    if (opening) {
-      audio?.pause();
-      const template = player.querySelector("#spotify-template");
-      spotify.append(template.content.cloneNode(true));
-    } else {
-      spotify.replaceChildren();
-    }
-    spotify.hidden = !opening;
-    record.hidden = opening;
-    if (opening) spotify.scrollIntoView({block: "nearest"});
-    toggle.setAttribute("aria-expanded", String(opening));
-    toggle.textContent = opening ? "Close Spotify" : "Spotify player";
-  });
-
-  let local = Boolean(audio);
   function jump(value) {
-    if (local) audio.currentTime = value;
+    audio.currentTime = value;
     refresh(value);
   }
-  player.querySelector(".transport").hidden = false;
   player.querySelector(".transport button").addEventListener("click", () => jump(0));
   seek.addEventListener("input", () => jump(Number(seek.value)));
   refresh(0);
-  if (!local) return;
-  external.hidden = true;
-  play.hidden = false;
-  seek.setAttribute("aria-label", "Seek in Am I Dreaming");
   function playback() {
     play.setAttribute("aria-label", audio.paused ? "Play" : "Pause");
     player.classList.toggle("playing", !audio.paused);
   }
   function fallback() {
-    local = false;
-    play.hidden = true;
-    external.hidden = false;
     player.classList.remove("playing");
-    player.querySelector(".feedback").textContent = "Audio unavailable. Play on YouTube instead.";
+    player.querySelector(".feedback").textContent = "Couldn’t play the local audio file.";
   }
   audio.addEventListener("error", fallback);
   audio.addEventListener("loadedmetadata", () => {

@@ -1,31 +1,12 @@
-<div class="player">
-  <div id="record">
-    <div class="track">
-      <span class="vinyl" aria-hidden="true"></span>
-      <div><h3>Am I Dreaming</h3><p>Metro Boomin, A$$AP Rocky, Roisee</p></div>
-      <a class="discButton" href="$youtube" target="_blank" rel="noopener noreferrer" aria-label="Play Am I Dreaming on YouTube (new tab)" title="Play on YouTube">$play</a>
-      <button class="discButton" type="button" aria-label="Play" hidden>$play$pause</button>
-    </div>
-    <div class="transport" hidden>
-      <button type="button" aria-label="Restart from the beginning" title="Restart from the beginning">$restart</button>
-      <time>0:00</time>
-      <input type="range" min="0" max="256" step="1" value="0" aria-label="Choose start time on YouTube">
-      <time>4:16</time>
-    </div>
-  </div>
-  <template id="spotify-template">
-    <iframe data-testid="embed-iframe" title="Am I Dreaming on Spotify"
-      src="https://open.spotify.com/embed/track/6Ec5LeRzkisa5KJtwLfOoW?utm_source=generator&amp;theme=0&amp;si=508c4b77213940df"
-      width="100%" height="152" allowfullscreen
-      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-      loading="lazy"></iframe>
-  </template>
-  <div id="spotify" hidden></div>
-  <div class="providers">
-    <button type="button" aria-controls="spotify" aria-expanded="false" hidden>Spotify player</button>
-    <a class="listen" href="$youtube" target="_blank" rel="noopener noreferrer">YouTube $open_icon</a>
-  </div>
-  $audio
-  <div class="feedback" role="status"></div>
+<div class="player spotify">
+  <span class="vinyl" aria-hidden="true"></span>
+  <svg class="accents" aria-hidden="true" viewBox="0 0 32 28" fill="currentColor">
+    <path d="M2 15 7 1l5 2-8 13zm7 5L25 7l3 4-17 11zm5 5 15-3 1 5-16 0z"/>
+  </svg>
+  <iframe title="Play Am I Dreaming by Metro Boomin, A$$AP Rocky and Roisee on Spotify"
+    src="https://open.spotify.com/embed/track/6Ec5LeRzkisa5KJtwLfOoW?utm_source=generator&amp;theme=0&amp;si=c2f9bf41e0f04bf5"
+    width="100%" height="80" allowfullscreen
+    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+    loading="lazy"></iframe>
 </div>
 <script defer src="/assets/js/player.js"></script>
