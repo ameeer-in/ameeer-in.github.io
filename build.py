@@ -19,6 +19,7 @@ SITE = ROOT / "site"
 PREVIEW_AUDIO = False
 
 SITE_TITLE = "Ameer - Software Engineer"
+HOME_TAB_TITLE = "Ameer - Your friendly neighbourhood Spider-Man!"
 SITE_TAGLINE = "Ameer’s writing on backend engineering, data systems and life, plus a bookshelf, Subway Thoughts and a tiny arcade."
 SITE_URL = "https://ameeer.in"
 LINKEDIN_URL = "https://www.linkedin.com/in/ameerraja/"
@@ -201,7 +202,7 @@ def render_base(page_title: str, content: str, path: str, description: str = "")
         active = ' aria-current="page"' if current else ""
         nav.append(f'<a href="{url}"{active}>{label}</a>')
 
-    title = SITE_TITLE if path == "/" else f"{page_title} | Ameer"
+    title = HOME_TAB_TITLE if path == "/" else f"{page_title} | Ameer"
     return template(
         "base",
         title=html.escape(title),

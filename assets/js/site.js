@@ -25,7 +25,7 @@
   });
   window.addEventListener("message", event => {
     if (event.origin !== location.origin) return;
-    if (event.data?.type === "arcade-started") {
+    if (event.data?.type === "arcade-in-view") {
       const game = document.querySelector("#arcade iframe");
       if (!game || event.source !== game.contentWindow) return;
       const bounds = game.getBoundingClientRect();

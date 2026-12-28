@@ -23,7 +23,7 @@ class SiteTests(unittest.TestCase):
         index = (self.site / "index.html").read_text()
         self.assertNotIn("preview-track.mp3", index)
         self.assertEqual(list(self.site.rglob("*.mp3")), [])
-        self.assertIn("<title>Ameer - Software Engineer</title>", index)
+        self.assertIn("<title>Ameer - Your friendly neighbourhood Spider-Man!</title>", index)
         self.assertIn('property="og:title" content="Ameer - Software Engineer"', index)
         self.assertNotIn("<audio", index)
         self.assertNotRegex(index.lower(), r"youtu(?:be|\.be)")

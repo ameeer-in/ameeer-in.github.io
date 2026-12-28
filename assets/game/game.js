@@ -1,15 +1,20 @@
 import { city, poster, playfield, victory } from './art.js';
-import { newRun, step } from './run.js';
+import { levels, nextRun, step } from './run.js';
 
 const find = selector => document.querySelector(selector);
 const canvas = find('canvas');
 const ctx = canvas.getContext('2d', {alpha: false});
 ctx.imageSmoothingEnabled = false;
 const start = find('#start');
+const reset = find('#reset');
 const pause = find('#pause');
 const sound = find('#sound');
 const title = find('#message strong');
-const detail = find('#message span');
+const detail = find('#score');
+const tip = find('#tip');
+const level = find('#level');
+const name = find('#name');
+const pad = find('.pad');
 const points = find('#points');
 const lives = find('#lives');
 const wave = find('#wave');
@@ -17,7 +22,7 @@ const hud = find('.hud');
 const controls = [...document.querySelectorAll('[data-action]')];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const input = new Map();
-let state, night, background, request, previous, audio, best = 0, tap = false;
+let state, night, background, scenery, request, previous, audio, best = 0, tap = false;
 let mode = 'intro', celebration = 0, muted = false, drag = null;
 
 try {
@@ -56,6 +61,12 @@ function text(node, value) {
 }
 
 function draw() {
+  const stage = state?.level ?? 0;
+  if (scenery !== stage) {
+    // Keep only the active skyline. A retry reuses its existing layers.
+    scenery = stage;
+    background = city(night, stage);
+  }
   background(ctx, reduced.matches ? 0 : state?.t || 0);
   if (mode === 'intro') {
     poster(ctx, night);
@@ -65,7 +76,16 @@ function draw() {
   if (mode === 'playing') {
     text(lives, state.lives + ' lives');
     text(points, String(state.score).padStart(5, '0'));
-    text(wave, state.boss ? 'Mothball' : state.t < 10 ? 'Dodge the stripes' : 'Rooftop rush');
+    const {mission, boss, progress} = state;
+    if (boss) {
+      text(wave, boss.beam ? 'Dodge the beam!' : mission.boss);
+    } else if (mission.goal) {
+      const target = state.level === 1 ? 'Stars' : 'Reds';
+      const goal = progress >= mission.goal ? 'Goal met' : target + ' ' + progress + '/' + mission.goal;
+      text(wave, goal + ' · ' + Math.ceil(state.duration-state.t) + 's');
+    } else {
+      text(wave, 'Survive ' + Math.ceil(state.duration-state.t) + 's');
+    }
   } else {
     ctx.fillStyle = '#101428c9';
     ctx.fillRect(0, 0, 320, 160);
@@ -75,8 +95,9 @@ function draw() {
 
 function theme(value) {
   document.documentElement.dataset.theme = value;
+  if (night === (value === 'dark')) return;
   night = value === 'dark';
-  background = city(night);
+  scenery = undefined;
   draw();
 }
 window.addEventListener('message', event => {
@@ -86,33 +107,47 @@ window.addEventListener('message', event => {
 });
 theme(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
-function clearInput() {
+function setPlaying(playing) {
   input.clear();
   drag = null;
   tap = false;
+  start.hidden = playing;
+  hud.hidden = !playing;
+  pause.disabled = !playing;
+  for (const control of controls) control.disabled = !playing;
+  const canReset = mode === 'lost' && state.level > 0;
+  pause.hidden = sound.hidden = canReset;
+  reset.hidden = !canReset;
+  document.body.classList.remove('intro');
+  document.body.classList.toggle('playing', playing);
   highlight();
 }
 function stop(reason) {
   if (mode !== 'playing') return;
   mode = reason;
-  clearInput();
+  setPlaying(false);
   cancelAnimationFrame(request);
-  hud.hidden = true;
-  pause.disabled = true;
-  document.body.classList.remove('playing');
-  start.hidden = false;
   if (reason === 'paused') {
     title.textContent = 'Paused';
-    detail.textContent = 'Dodge stripes. Web the rest.';
+    detail.textContent = state.boss ? 'Defeat ' + state.mission.boss : state.mission.hint;
     start.textContent = 'Resume';
   } else {
     if (state.score > best) {
       best = state.score;
       try { localStorage.setItem('web-rush-best', best); } catch {}
     }
-    title.textContent = reason === 'won' ? 'City saved!' : 'Out of webs!';
+    title.textContent = reason === 'won' ? 'City saved!' : reason === 'cleared'
+      ? state.mission.boss + ' defeated!' : state.missedGoal ? 'Goal missed!' : 'Game over';
     detail.textContent = 'Score ' + state.score + ' · Best ' + best;
-    start.textContent = 'Try again';
+    if (reason === 'cleared') {
+      tip.textContent = 'Next · ' + levels[state.level+1].objective;
+      start.textContent = 'Next level';
+    } else {
+      start.textContent = reason === 'lost' && state.level > 0 ? 'Retry level' : 'Play again';
+      if (reason === 'lost') {
+        tip.textContent = state.boss ? 'Aim ahead of ' + state.mission.boss + '.' : state.mission.hint;
+      }
+    }
     if (reason === 'won') {
       cheer();
       celebration = 0;
@@ -122,20 +157,22 @@ function stop(reason) {
   if (document.hasFocus()) start.focus({preventScroll: true});
   draw();
 }
-function play() {
+function keepGameInView() {
+  if (window.parent !== window) {
+    window.parent.postMessage({type: 'arcade-in-view'}, location.origin);
+  }
+}
+function play(fromBeginning = false) {
   if (mode === 'playing') return;
   armSound();
-  if (window.parent !== window) {
-    window.parent.postMessage({type: 'arcade-started'}, location.origin);
-  }
+  keepGameInView();
   cancelAnimationFrame(request);
-  if (mode !== 'paused') state = newRun();
+  if (mode !== 'paused') state = nextRun(fromBeginning ? null : state);
   mode = 'playing';
-  title.textContent = detail.textContent = '';
-  start.hidden = true;
-  pause.disabled = false;
-  hud.hidden = false;
-  document.body.classList.add('playing');
+  title.textContent = detail.textContent = tip.textContent = '';
+  level.textContent = 'LV ' + (state.level + 1) + '/' + levels.length;
+  name.textContent = state.mission.name;
+  setPlaying(true);
   canvas.focus({preventScroll: true});
   draw();
   previous = performance.now();
@@ -169,7 +206,9 @@ function tick(now) {
   request = requestAnimationFrame(tick);
 }
 
-start.addEventListener('click', play);
+// Only the menu can start a new run. Thumb controls never change game mode.
+start.addEventListener('click', () => play());
+reset.addEventListener('click', () => play(true));
 pause.addEventListener('click', () => stop('paused'));
 sound.addEventListener('click', () => {
   muted = !muted;
@@ -180,6 +219,11 @@ sound.addEventListener('click', () => {
   if (mode === 'playing') canvas.focus({preventScroll: true});
 });
 window.addEventListener('blur', () => stop('paused'));
+// Switching from a bottom deck to side grips moves both thumb targets.
+matchMedia('(min-aspect-ratio: 2/1)').addEventListener('change', () => {
+  if (mode === 'playing') stop('paused');
+  if (mode === 'paused' && document.hasFocus()) keepGameInView();
+});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stop('paused');
 });
@@ -196,6 +240,15 @@ function highlight() {
 const keys = {ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'fire'};
 window.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
+  // The menu takes focus on game over. Space must never activate its buttons.
+  if (mode !== 'playing' && mode !== 'intro' && event.code === 'Space') {
+    event.preventDefault();
+    return;
+  }
+  if (event.key === 'Enter' && event.repeat) {
+    event.preventDefault();
+    return;
+  }
   if (event.code === 'KeyP' || event.code === 'Escape') {
     if (event.repeat) return;
     if (mode === 'playing') stop('paused');
@@ -211,14 +264,14 @@ window.addEventListener('keydown', event => {
   highlight();
 });
 window.addEventListener('keyup', event => {
+  if (event.code === 'Space' && mode !== 'playing' && mode !== 'intro') event.preventDefault();
   if (input.delete(event.code)) highlight();
 });
 
 for (const control of controls) {
   control.addEventListener('pointerdown', event => {
-    if (event.button !== 0) return;
+    if (mode !== 'playing' || event.button !== 0) return;
     event.preventDefault();
-    play();
     control.setPointerCapture(event.pointerId);
     input.set(event.pointerId, control.dataset.action);
     if (control.dataset.action === 'fire') tap = true;
@@ -230,12 +283,27 @@ for (const control of controls) {
   });
   control.addEventListener('contextmenu', event => event.preventDefault());
   control.addEventListener('click', event => {
-    if (event.detail !== 0) return;
-    play();
+    if (mode !== 'playing' || event.detail !== 0) return;
     if (control.dataset.action === 'fire') tap = true;
     else state.y = Math.min(149, Math.max(26, state.y+(control.dataset.action === 'up' ? -15 : 15)));
   });
 }
+
+// Slide the moving thumb between arrows while the other thumb holds Web.
+pad.addEventListener('pointermove', event => {
+  if (!input.has(event.pointerId)) return;
+  const up = pad.firstElementChild.getBoundingClientRect();
+  const down = pad.children[1].getBoundingClientRect();
+  const offset = down.top > up.bottom
+    ? event.clientY - (up.bottom + down.top)/2
+    : event.clientX - (up.right + down.left)/2;
+  if (Math.abs(offset) < 4) return;
+  const direction = offset < 0 ? 'up' : 'down';
+  if (input.get(event.pointerId) !== direction) {
+    input.set(event.pointerId, direction);
+    highlight();
+  }
+});
 
 function aim(event) {
   const bounds = canvas.getBoundingClientRect();
