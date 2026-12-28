@@ -28,6 +28,9 @@ html.web-pointer :disabled {
   will-change: transform;
 }
 
+/* Let the grabbed mask take the place of the cursor companion. */
+html.web-pointer .slinger:active {cursor: grabbing}
+body:has(.slinger:active) .web-buddy,
 .web-buddy[hidden] {
   display: none;
 }

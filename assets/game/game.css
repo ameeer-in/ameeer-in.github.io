@@ -143,6 +143,9 @@ button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke
   .controls [data-action=fire] { order: 2; margin-left: auto; width: min(24vw, 100px); padding-inline: 0; }
   #pause { margin-left: auto; }
 }
+@media (max-width: 340px) {
+  #start { padding-inline: .72em; }
+}
 @media (max-width: 300px) {
   .controls { gap: 2px; padding-inline: 4px; }
   #pause, #sound { min-width: 36px; }

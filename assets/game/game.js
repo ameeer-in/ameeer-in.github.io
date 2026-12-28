@@ -17,7 +17,7 @@ const hud = find('.hud');
 const controls = [...document.querySelectorAll('[data-action]')];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const input = new Map();
-let state, background, request, previous, audio, best = 0, tap = false;
+let state, night, background, request, previous, audio, best = 0, tap = false;
 let mode = 'intro', celebration = 0, muted = false, drag = null;
 
 try {
@@ -58,10 +58,10 @@ function text(node, value) {
 function draw() {
   background(ctx, reduced.matches ? 0 : state?.t || 0);
   if (mode === 'intro') {
-    poster(ctx);
+    poster(ctx, night);
     return;
   }
-  playfield(ctx, state);
+  playfield(ctx, state, night);
   if (mode === 'playing') {
     text(lives, state.lives + ' lives');
     text(points, String(state.score).padStart(5, '0'));
@@ -75,7 +75,8 @@ function draw() {
 
 function theme(value) {
   document.documentElement.dataset.theme = value;
-  background = city(value === 'dark');
+  night = value === 'dark';
+  background = city(night);
   draw();
 }
 window.addEventListener('message', event => {

@@ -128,12 +128,11 @@ body:has(.hero)::before {
 .doodle img {width: 100%; height: auto}
 .portrait .doodle {display: block; width: 79%; margin: 0 auto -2%; position: relative}
 .ledge {height: clamp(55px, 5.7vw, 82px); background: url("../art/rooftop.svg") center top/100% auto no-repeat}
-.slinger {position: absolute; z-index: 2; top: 0; right: max(3%, (100vw - 1380px)/2); width: clamp(63px, 6vw, 94px); transform-origin: top; transition: transform .45s cubic-bezier(.1,1.8,.35,1)}
-.slinger:hover, .slinger:focus {transform: rotate(10deg)}
-.slinger svg {display: block; width: 100%}
-.slinger::before {content: ""; position: absolute; left: calc(50% - 1px); bottom: calc(100% - 1px); width: 2px; height: 120px; background: var(--ink)}
-.slinger::after {content: "Thwip!"; font: 1.45rem var(--headline); letter-spacing: .04em; position: absolute; top: 42%; right: 90%; transform: rotate(-17deg) scale(0); transition: transform .23s}
-.slinger:is(:hover, :focus-visible)::after {transform: rotate(-17deg) scale(1)}
+.slinger {position: absolute; z-index: 2; top: 0; right: max(3%, (100vw - 1380px)/2); width: clamp(63px, 6vw, 94px); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab}
+.slinger:active {cursor: grabbing}
+.slinger svg {display: block; width: 100%; overflow: visible}
+.slinger::after {content: "Pull me!"; white-space: nowrap; pointer-events: none; font: 1.35rem var(--headline); letter-spacing: .04em; position: absolute; top: 42%; right: 90%; transform: rotate(-17deg) scale(0); transition: transform .23s}
+.slinger:not(.moving):is(:hover, :focus-visible)::after {transform: rotate(-17deg) scale(1)}
 [data-theme=dark] .red-suit {fill: #161522; stroke: #ff4258}
 [data-theme=dark] .blue-suit {fill: #252638; stroke: #eb3247}
 [data-theme=dark] :is(.slinger, .brand) path[fill="none"], [data-theme=dark] .eyes {stroke: #ed2f46}
@@ -288,7 +287,6 @@ footer span, footer a {gap: 6px}
   #nav {gap: 16px; font-size: .9rem}
   .mast {min-height: 83px; gap: 17px}
   .slinger {top: -12px}
-  .slinger::before {height: 49px}
   .opening {min-height: 360px}
   .intro {padding: 38px 0 84px}
   .intro h1 {font-size: 7.65vw}
@@ -330,7 +328,7 @@ footer span, footer a {gap: 6px}
   .intro h1 {font-size: clamp(42px, 12.65vw, 75px); transform-origin: center}
   .intro p {font-size: 1.04rem; max-width: 97%; margin: 19px auto 22px; line-height: 1.48}
   .actions {justify-content: center; gap: 17px}
-  .slinger {top: -32px; right: 1.5%; width: clamp(38px, 8vw, 55px)}
+  .slinger {top: -39px; right: 1%; width: clamp(44px, 8vw, 55px)}
   .portrait {margin: auto; width: min(77vw, 350px)}
   .ledge {height: min(12vw, 58px)}
   .hero::before {height: min(38vw, 208px); background-size: 141% 100%; background-position: 93% bottom}
@@ -349,7 +347,7 @@ footer span, footer a {gap: 6px}
   .inner {margin-block: 1.5rem 4rem}
   .page-title img {width: 24%}
   .page-title h1 {font-size: clamp(2rem, 9vw, 3.5rem)}
-  .slinger::after, .slinger::before {display: none}
+  .slinger::after {display: none}
   .welcome {margin-top: 0}
   .welcome .doodle {width: 31%}
   .collection nav {gap: 20px}
@@ -361,7 +359,7 @@ footer span, footer a {gap: 6px}
 @media (max-width: 390px) {
   .intro {padding-top: 54px}
   .intro p {font-size: .98rem; max-width: none}
-  .slinger {top: -26px}
+  .slinger {top: -46px}
   .actions {gap: 13px}
   .button {gap: 8px; font-size: .9rem; padding-inline: 12px}
   .section-head h2 {font-size: 1.67rem}
@@ -374,6 +372,9 @@ footer span, footer a {gap: 6px}
   .track h3 {font-size: 1.01rem}
   .collection nav a {font-size: 1rem}
   .note p, .thoughts p {font-size: 1.6rem}
+}
+@media (max-width: 350px) {
+  .intro {padding-top: 62px}
 }
 @media (orientation: landscape) and (max-height: 550px) {
   .console {max-width: max(260px, calc(200svh - 180px)); margin-inline: auto}
