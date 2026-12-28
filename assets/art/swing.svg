@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 239">
+  <g stroke="#16182b" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.7">
+    <path class="web-line" d="M50 0L50 101" fill="none" stroke="#fbf4df" stroke-width="6"/>
+    <path class="web-line" d="M50 0L50 101" fill="none" stroke-width="2.4"/>
+    <g class="web-rider">
+      <path d="M45 96l8 3-9 5 10 4" fill="none" stroke-width="2.4"/>
+      <path class="blue-suit" fill="#2657a6" d="M62 132C78 116 68 106 58 110L40 105Q22 102 29 123L38 138Z"/>
+      <path class="red-suit" fill="#f44239" d="M58 110Q55 99 47 100Q32 95 34 105Q36 117 55 120Z"/>
+      <path class="red-suit" fill="#f44239" d="M38 115Q47 110 52 105Q63 99 65 109Q66 118 50 126Z"/>
+      <path class="blue-suit" fill="#2657a6" d="M39 123Q55 125 65 130L64 159L33 154Z"/>
+      <path class="red-suit" fill="#f44239" d="M33 131L46 128L48 138L54 139L57 129L66 131L71 160L29 157Z"/>
+      <path class="red-suit" fill="#f44239" d="M31 152Q13 143 20 132C22 126 32 121 36 130L40 138Q39 146 32 144ZM67 156Q89 147 81 132Q75 121 65 129Q60 135 65 141L71 144Z"/>
+      <path d="M25 138l1-5 4 4M73 137l2-5 2 3" fill="none" stroke-width="2.4"/>
+      <g transform="rotate(8 50 189)">
+        <path class="red-suit" fill="#f34038" stroke-width="4.5" d="M50 142C23 140 7 157 7 184C7 209 22 226 50 226C77 226 93 210 93 184C93 157 75 141 50 142Z"/>
+        <path d="M50 143v83M23 150l27 35 28-34M8 177l42 8 42-8M12 205l38-20 38 20M28 222l22-37 22 37M18 156q7 1 11-1 13 5 21-3 7 8 21 3 6 5 13 2M13 172q16 2 23-5 10 4 14-4 5 8 14 4 7 8 21 5M31 182q9 0 13-5 4 2 6-3 2 5 6 3 4 5 13 5M28 197q9-7 15-2 5-4 7-1 3-3 7 1 5-5 15 2M18 206q8-1 11 6 4-7 11-6 7-5 10 0 4-5 11 0 6-1 10 6 3-7 11-6M27 219q7-5 13-1 7-5 10 0 6-5 11 0 6-4 13 1" stroke-width="1.85" fill="none"/>
+        <path class="eyes" fill="#fffdf4" stroke-width="5" d="M18 204Q14 186 23 173C31 163 45 170 44 181Q42 195 18 204ZM81 204Q85 186 76 173C68 163 54 170 55 181Q57 195 81 204Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

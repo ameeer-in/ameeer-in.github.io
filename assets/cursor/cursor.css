@@ -1,0 +1,87 @@
+/* The browser positions the tip even if the page is busy. */
+html.web-pointer {
+  --web-arrow: url("arrow.svg") 2 2;
+  cursor: var(--web-arrow), auto;
+}
+
+html.web-pointer :is(a[href], button:enabled, summary, [role="button"]) {
+  cursor: var(--web-arrow), pointer;
+}
+
+html.web-pointer :is(input, select, textarea, [contenteditable], iframe) {
+  cursor: auto;
+}
+
+html.web-pointer :disabled {
+  cursor: not-allowed;
+}
+
+.web-buddy {
+  position: fixed;
+  z-index: 10000;
+  top: 6px;
+  left: 6px;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+
+/* Let the grabbed mask take the place of the cursor companion. */
+html.web-pointer .slinger:active {cursor: grabbing}
+body:has(.slinger:active) .web-buddy,
+.web-buddy[hidden] {
+  display: none;
+}
+
+.web-buddy svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 100ms ease-out;
+}
+
+.web-buddy .lenses, .web-buddy .gleam, .web-buddy .spark {
+  transform-origin: center;
+  transition: transform 160ms cubic-bezier(.3, 1.8, .5, 1), opacity 100ms;
+}
+
+.web-buddy .gleam, .web-buddy .spark {
+  opacity: 0;
+  transform: scale(.45);
+}
+
+.web-buddy.excited .lenses {
+  transform: scaleY(1.12);
+}
+
+.web-buddy.excited .gleam, .web-buddy.excited .spark {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.web-buddy.excited .spark {
+  transition-delay: 45ms;
+}
+
+html:active .web-buddy svg {
+  transform: scale(1.04, .85);
+}
+
+/* Crescent eyes and a wink from the reactive cursor study. */
+.web-buddy .happy,
+.web-buddy[data-reaction] .gleam,
+.web-buddy[data-reaction=smile] .lenses,
+.web-buddy[data-reaction=wink] .lenses ellipse:last-child,
+.web-buddy[data-reaction=wink] .happy path:first-child {
+  opacity: 0;
+  transition: none;
+}
+.web-buddy[data-reaction] .happy {opacity: 1}
+.web-buddy[data-reaction=wink] svg {transform: rotate(12deg)}
+.web-buddy[data-reaction=smile] svg {animation: buddy-press .29s ease-out}
+@keyframes buddy-press {
+  32% {transform: scale(1.12,.82)}
+  66% {transform: scale(.95,1.08)}
+}

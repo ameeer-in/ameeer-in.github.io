@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 300" preserveAspectRatio="none">
+ <defs>
+  <pattern id="tower" width="13" height="16" patternUnits="userSpaceOnUse">
+    <path d="M4 4v8m4-8v8" stroke="#91b1cd" stroke-width="2"/>
+  </pattern>
+  <pattern id="grid" width="12" height="13" patternUnits="userSpaceOnUse">
+    <path d="M2 3h7v7H2z" fill="#99b6cf"/>
+    <path d="M3 4h5" stroke="#7194b5"/>
+  </pattern>
+  <pattern id="side" width="5" height="5" patternUnits="userSpaceOnUse">
+    <path d="M0 6l6-6M-1 2l3-3" stroke="#5077a1" stroke-width=".7"/>
+  </pattern>
+  <pattern id="screen" width="5" height="5" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1" fill="#7497bc"/>
+  </pattern>
+  <g id="water" stroke="#517395" stroke-width="1.8" fill="#b1c8dc">
+    <path d="M5 48L8 32h20l3 16M7 47l20-15M29 47L8 32" fill="none"/>
+    <path d="M4 10h28v21Q19 35 4 31ZM1 10L18 1l17 9z"/>
+    <path d="M6 14h24M6 26h24M19 12v18m5-18v18m4-19v18" fill="none" stroke-width="1.2"/>
+  </g>
+  <g id="apt" stroke="#698eaf" stroke-width="1.5">
+    <path d="M0 1h64v154H0z" fill="#d2e3ef"/>
+    <path fill="url(#grid)" d="M3 9h57v140H3z"/>
+    <path d="M64 1l20 7v148H64z" fill="#94b4ce"/>
+    <path d="M64 1l20 7v148H64z" fill="url(#side)"/>
+    <path d="M0 5h64l20 7M0 55h64m-64 40h64M0 134h64"/>
+  </g>
+  <g id="office" stroke="#7394b2" stroke-width="1.4">
+    <path d="M3 5V0H19V-6H44V0H54V5M23 0v-22m4 20v-9M31-6v-29"/>
+    <path d="M0 5h57v199H0z" fill="#dcebf5"/>
+    <path d="M0 8h57v196H0z" fill="url(#tower)"/>
+    <path d="M0 8h57m-45 1v190M39 9v190m4-190v190"/>
+    <path d="M57 5l13 4v195H57z" fill="#88a9c9"/>
+  </g>
+  <g id="spire" stroke="#6587aa" stroke-width="1.6" fill="#d8e8f3">
+    <path d="M0 280V128h6v-18h6V86h7V73h5V56h5V42h4V29h4V10h2v19h4v13h4v14h4v17h5v13h7v24h6v18h6v152Z"/>
+    <path d="M38 10V0m-9 56h18M24 72h27M17 87h44M16 91v122m7-126v155m5-155v155m5-155v155m4-155v155m4-155v155m4-155v155M9 117v102M4 133v109"/>
+    <path fill="#8cacc8" d="M50 73h6v13h7v24h6v18h6v152H50z"/>
+    <path stroke-width="2.5" d="M28 60v10m6-10v10m7-10v10m6-10v10M23 76v7m6-7v7m6-7v7m6-7v7m6-7v7"/>
+  </g>
+  <g id="bridge" stroke="#4e78a1" stroke-linejoin="round" fill="none">
+    <path d="M-80 35Q24 126 134 12Q242 130 369 46" stroke-width="3"/>
+    <path d="M-80 35Q29 129 166 12Q260 118 411 40" stroke-width="2"/>
+    <path d="M0 73v46m10-46v46m10-46v46m10-46v46m10-48v48m10-51v51m10-55v55m10-59v59m10-65v65m10-71v71m10-77v77m10-85v85m10-94v94M181 28v91m10-83v83m10-75v75m10-69v69m10-63v63m10-58v58m10-54v54m10-51v51m10-49v49m10-47v47m10-46v46m10-46v46m10-47v47m10-49v49m10-52v52m10-56v56m10-61v61m10-66v66m10-73v73"/>
+    <path d="M-40 118H388v7H-40z" fill="#90aecd" stroke-width="2"/>
+    <path fill="#a6c3da" stroke-width="2" fill-rule="evenodd" d="M124 162V16h3V4h12v6h20V4h12v12h3v146zM133 120V52q0-11 6-17 6 7 6 17v68zM153 120V52q0-11 6-17 6 7 6 17v68z"/>
+    <path d="M124 21h50m-50 5h50m-50 3h50m-50 99h50M132 10V0m32 10V0m-36 49v69m42-69v69"/>
+  </g>
+ </defs>
+ <path d="M0 300V187h90v-33h34v16h27v29h36v-48h28v23h21v45h14v-18h56v41h19v-64h32v14h41v20h29v-31h15v-6h21v8h14v49h46v-44h43v22h35v31h74v-70h31v31h23v-12h58v6h33v-43h50v62h97v-35h46v-19h22v-46h30v53h50v-21h60v45h90v-42h39v16h47V96h39v58h48V84h51v103h16v113" fill="#cddfeb"/>
+ <g opacity=".74">
+ <use href="#office" x="67" y="141"/><use href="#apt" x="171" y="192"/>
+ <use href="#office" x="385" y="212"/><use href="#apt" x="541" y="226"/>
+ <use href="#office" x="660" y="178"/><use href="#apt" x="742" y="201"/>
+ <use href="#office" x="886" y="160"/><use href="#office" x="1200" y="128"/>
+ <use href="#spire" x="1271" y="19"/><use href="#office" x="1354" y="136"/>
+ </g>
+ <use href="#spire" transform="translate(4 37) scale(.89)"/>
+ <use href="#apt" x="-20" y="173"/><use href="#apt" x="240" y="216"/>
+ <use href="#water" x="254" y="168"/><use href="#apt" x="497" y="240"/>
+ <use href="#water" x="609" y="198"/><use href="#apt" x="586" y="246"/>
+ <use href="#apt" x="718" y="227"/><use href="#office" x="824" y="170"/>
+ <use href="#apt" x="1150" y="208"/><use href="#water" x="1174" y="160"/>
+ <use href="#office" x="1235" y="187"/><use href="#apt" x="1290" y="206"/>
+ <use href="#apt" x="1360" y="162"/><use href="#water" x="1374" y="114"/>
+ <use href="#bridge" transform="translate(4 150)"/>
+ <path d="M0 300v-48h42v26h22v-21h57v40h48v-13h47v-45h49v38h61v-15h28v-13h29v24h80v-28h32v33h35v-8h49v18h87v-23h38v-7h94v-34h46v35h87v40h257v-48h49v-30h42v50h44v-14h34v-25h26v-23h57v91z" fill="#a9c4dc" stroke="#6e92b7" stroke-width="2"/>
+ <path d="M0 300v-48h42v26h22v-21h57v40h48v-13h47v-45h49v38h61v-15h28v-13h29v24h80v-28h32v33h35v-8h49v18h87v-23h38v-7h94v-34h46v35h87v40h257v-48h49v-30h42v50h44v-14h34v-25h26v-23h57v91z" fill="url(#screen)"/>
+ <path d="M109 94q9-3 17 7 0-9 10-12m11 24q8 0 11 7 3-7 10-7m1059-38q9 1 14 9 1-7 10-10m109 5q8-2 12 6 2-8 11-8" fill="none" stroke="#5a7ea4" stroke-linecap="round" stroke-width="2.6"/>
+</svg>

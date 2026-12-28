@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 100">
+<defs>
+<pattern id="brick" width="132" height="53" patternUnits="userSpaceOnUse">
+ <path d="M0 1H132M0 27H132M66 27V1M2 27v27" stroke="#262841" stroke-width="2"/>
+ <path d="M4 4h50M73 4h57M8 31h55M68 31h57" stroke="#ffb073" stroke-width="2"/>
+ <path d="M0 24h41m34 0h18M21 51h66" stroke="#b73d35" stroke-width="3"/>
+ <path d="M4 16h8m2 0h2m63 29h16m-40-35h4m29 27h1m-41 6h3m-6-2h1m73-23h8M13 35h3" stroke="#492534" stroke-width="1.6"/>
+</pattern>
+</defs>
+<g stroke="#16182b" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+ <path fill="#e3694d" d="M19 18H421V110H19z"/>
+ <path fill="url(#brick)" d="M19 18H421V110H19z"/>
+ <path d="M20 20h400v17l-400-3z" fill="#422739" stroke="none"/>
+ <path d="M5 4l430 1 1 19-432-1z" fill="#9699ab" stroke-width="4"/>
+ <path d="M8 8l423 1" stroke="#ebdfcb" stroke-width="4"/>
+ <path d="M67 4l1 18M363 5l-1 18M6 19h36m308 0h69M13 14h3m7 0h7m22-3h1m280 5h1m54 0h1m6-2h10" stroke-width="2"/>
+</g>
+</svg>

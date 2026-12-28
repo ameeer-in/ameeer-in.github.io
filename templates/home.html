@@ -1,0 +1,48 @@
+<section class="hero" aria-labelledby="hello">
+  <div class="wrap opening">
+    <div class="intro">
+      <h1 id="hello">Hey, I’m <span>Ameer!<svg aria-hidden="true" viewBox="0 0 250 20" preserveAspectRatio="none"><path fill="currentColor" d="M2 14Q77 -5 242 4L250 8Q113 6 2 19ZM73 18Q134 6 213 11L223 14Q149 14 73 20Z"/></svg></span></h1>
+      <p>I’m a software engineer working on <strong>data and backend systems</strong>. I write about the things I build, break, and figure out along the way.</p>
+      <div class="actions">
+        <a class="button" href="/about/">More about me $arrow</a>
+        <a class="social" href="$github" aria-label="GitHub" title="GitHub">$gh</a>
+        <a class="social" href="$linkedin" aria-label="LinkedIn" title="LinkedIn">$li</a>
+      </div>
+    </div>
+    <div class="portrait">
+      <div class="sunburst"></div>
+      $laptop
+      <div class="ledge"></div>
+    </div>
+  </div>
+  <a class="slinger" href="#arcade" draggable="false" aria-label="Go to the arcade" aria-description="Pull down and release or press Enter to visit the arcade. Give a short tug or press Space to bounce." aria-keyshortcuts="Space">
+    $swing
+  </a>
+</section>
+<script src="/assets/js/swing.js" defer></script>
+<div class="wrap journal">
+  <section class="latest" aria-labelledby="latest">
+    <div class="section-head"><h2 id="latest">$pen Latest posts</h2><a class="more" href="/posts/">All posts $arrow</a></div>
+    $recent
+  </section>
+  <aside class="repeat" aria-labelledby="repeat">
+    <h2 id="repeat">On repeat $heart</h2>
+    $player
+  </aside>
+  <section class="shelf" aria-labelledby="books">
+    <div class="section-head"><h2 id="books">$book Bookshelf</h2><a class="more" href="/books/">All books $arrow</a></div>
+    $reading
+  </section>
+  <a class="note" href="/thoughts/">
+    <h2>Subway Thoughts $open_icon</h2>
+    $note
+  </a>
+</div>
+<section id="arcade" aria-labelledby="arcade-title" tabindex="-1">
+  <div class="wrap">
+    <div class="game-head"><h2 id="arcade-title">$game Arcade</h2><p>Dodge the missiles, shoot webs and take down Mothball.</p></div>
+    <div class="console">
+      <iframe loading="lazy" src="/assets/game/" title="Web Rush - a pixel web shooter"></iframe>
+    </div>
+  </div>
+</section>
