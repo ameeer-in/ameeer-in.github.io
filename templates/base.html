@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-drawn>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' https://open.spotify.com/embed/track/">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="description" content="$description">
+  <meta property="og:title" content="$page_title">
+  <meta property="og:description" content="$description">
+  <meta property="og:url" content="$url">
+  <meta name="color-scheme" content="light dark">
+  <title>$title</title>
+  <link rel="icon" href="/assets/art/mask.svg" type="image/svg+xml">
+  <link rel="canonical" href="$url">
+  <link rel="preload" as="font" href="/assets/fonts/bangers/latin.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="/assets/fonts/figtree/latin.woff2" type="font/woff2" crossorigin>
+  <script src="/assets/js/theme.js"></script>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/cursor/cursor.css" media="(hover: hover) and (pointer: fine)">
+  <link rel="alternate" type="application/rss+xml" title="Ameer's blog" href="/index.xml">
+  <script src="/assets/js/site.js" defer></script>
+  <script src="/assets/cursor/cursor.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#content">Skip to content</a>
+  $symbols
+  <header class="mast wrap">
+    <a class="brand" href="/" rel="home">${mask}ameeer<span>.in</span></a>
+    <nav id="nav" aria-label="Main">$nav</nav>
+    <button type="button" class="theme" aria-label="Switch theme" hidden>$moon$sun</button>
+    <button type="button" class="menu" aria-label="Menu" aria-controls="nav" aria-expanded="false" hidden>$menu$close</button>
+  </header>
+  <main id="content">
+    $content
+  </main>
+  <footer class="wrap">
+    <span>Made with $heart by Ameer</span>
+    <nav aria-label="Social links"><a href="$github">GitHub</a><a href="$linkedin">LinkedIn</a><a href="/index.xml">$rss RSS</a></nav>
+    <a class="top" href="#top">Back to top $arrow</a>
+  </footer>
+</body>
+</html>

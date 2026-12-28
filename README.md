@@ -1,33 +1,55 @@
 # ameeer.in
 
-Minimal personal website for `https://ameeer.in`.
+A static personal site for GitHub Pages. Python 3.12+ builds the pages with its standard library. The browser gets HTML, CSS, local fonts, small scripts and the Web Rush canvas game. No package install or database is required.
 
-## Edit
+## Preview
 
-Add posts as Markdown files in `content/posts/`:
+Run these commands from the repository root.
+
+```sh
+python3 preview.py
+```
+
+Open http://localhost:8000. The server binds to loopback and builds in a temporary directory. Stop with Ctrl+C and restart after edits. To test the private player with a local copy, use this command instead.
+
+```sh
+python3 preview.py --audio "../samples/Am I Dreaming.mp3"
+```
+
+The MP3 stays outside the site. The preview serves byte ranges for seeking. The public build uses the YouTube link with the selected start time. The **Spotify player** button loads the supplied Spotify frame only on demand. Closing it removes the frame. Spotify controls how much of the track plays. Avoid committing recordings.
+
+## Update the site
+
+- **About** lives in `content/about.md`. The adventure photo is `assets/img/ameer.jpg`.
+- **Blog** entries live in `content/posts/`. Save as `YYYY-MM-DD-short-title.md` with the header below. Omit `category` for Tech. Use `category: life` for Life. Keep existing slugs stable for the archive and RSS at `/index.xml`.
+- **Subway Thoughts** are Markdown files under `content/thoughts/`. Add `002.md`, then `003.md`, and so on. A single sentence is enough. Optional front matter accepts `date` and `source`. Files sort by filename in reverse order. The homepage shows the latest thought.
+- **Books** live in `content/books.json`. Add an object with `title`, `author` and `status` of `read`, `reading` or `want`. Optional fields include `finished` (YYYY-MM or YYYY-MM-DD), `rating` (1–5) and `review`. The first entry marked `reading` appears on the homepage. Otherwise the first item in the file appears. The first-read marker and island illustration belong to the Christie entry.
+- **Layout** lives in `templates/`, the section builders in `build.py` and styling in `assets/css/main.css`. The portrait animations play twice and reduced motion uses stills. The local Figtree, Bangers and Caveat fonts include their licenses under `assets/fonts/`.
+
+A new Life post can look like this.
 
 ```md
 ---
-title: My post title
-date: 2026-07-04
+title: A walk home
+date: 2026-12-29
+category: life
 series: notes
-description: Optional search/result description.
+description: A short note on the walk home.
 ---
 
 Write the post here.
 ```
 
-Run a local build:
+## Play Web Rush
+
+Use ↑ and ↓ or W and S. Hold Space to fire. Pause with P or Escape. On touchscreens, drag up and down on the scene to move and fire or use the separate buttons. Shoot red missiles, dodge striped ones, collect hearts and aim for Mothball. A high score and theme preference are stored in the browser.
+
+## Verify and publish
 
 ```sh
+python3 -m unittest discover -s tests
+node tests/arcade.mjs
 python3 build.py
-python3 -m http.server 8000 -d site
 ```
 
-Open `http://localhost:8000`.
-
-## Publish
-
-The GitHub Actions workflow builds and deploys `site/` to GitHub Pages on every push to `main`.
-
-The GitHub profile link is configured in `build.py`.
+The optional game test uses Node 22.12+ and exercises win and loss at three frame rates. The Pages workflow runs only the Python build and deploys `site/` on pushes to `main` or manual dispatch. Keep generated output out of Git.

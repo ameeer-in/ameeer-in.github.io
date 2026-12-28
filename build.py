@@ -4,19 +4,22 @@ from __future__ import annotations
 import datetime as dt
 import email.utils
 import html
+import json
 import re
 import shutil
+import textwrap
 import xml.etree.ElementTree as ET
 from pathlib import Path
-
+from string import Template
 
 ROOT = Path(__file__).parent
 CONTENT = ROOT / "content"
 POSTS = CONTENT / "posts"
 SITE = ROOT / "site"
+PREVIEW_AUDIO = False
 
-SITE_TITLE = "ameer's website"
-SITE_TAGLINE = "writing, mostly about technology"
+SITE_TITLE = "Ameer — Software engineer and writer"
+SITE_TAGLINE = "Ameer’s writing on backend engineering, data systems and life, plus a bookshelf, Subway Thoughts and a tiny arcade."
 SITE_URL = "https://ameeer.in"
 LINKEDIN_URL = "https://www.linkedin.com/in/ameerraja/"
 GITHUB_URL = "https://github.com/ameeer-in"
@@ -66,7 +69,9 @@ def escape_attr(value: str) -> str:
 def inline_markup(text: str) -> str:
     text = html.escape(text)
     text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
-    text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', text)
+    text = re.sub(
+        r"\[([^\]]+)\]\(((?:https?://|/(?!/)|#)[^\s)]+)\)", r'<a href="\2">\1</a>', text
+    )
     text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", text)
     return text
@@ -95,7 +100,9 @@ def markdown_to_html(markdown: str) -> str:
                 code_lines.append(lines[i])
                 i += 1
             code = html.escape("\n".join(code_lines))
-            class_name = f' class="language-{escape_attr(language)}"' if language else ""
+            class_name = (
+                f' class="language-{escape_attr(language)}"' if language else ""
+            )
             blocks.append(f"<pre><code{class_name}>{code}</code></pre>")
             i += 1
             continue
@@ -109,7 +116,11 @@ def markdown_to_html(markdown: str) -> str:
         if image:
             flush_paragraph()
             alt, src = image.groups()
-            blocks.append(f'<p><img src="{escape_attr(src)}" alt="{html.escape(alt)}"></p>')
+            if not re.match(r"^/(?!/)", src):
+                raise ValueError("Images must use a local absolute path")
+            blocks.append(
+                f'<p><img loading="lazy" src="{escape_attr(src)}" alt="{html.escape(alt)}"></p>'
+            )
             i += 1
             continue
 
@@ -149,7 +160,9 @@ def markdown_to_html(markdown: str) -> str:
             while i < len(lines) and lines[i].startswith("> "):
                 quotes.append(lines[i][2:].strip())
                 i += 1
-            blocks.append(f"<blockquote><p>{inline_markup(' '.join(quotes))}</p></blockquote>")
+            blocks.append(
+                f"<blockquote><p>{inline_markup(' '.join(quotes))}</p></blockquote>"
+            )
             continue
 
         paragraph.append(line.strip())
@@ -159,138 +172,94 @@ def markdown_to_html(markdown: str) -> str:
     return "\n".join(blocks)
 
 
-def render_base(page_title: str, content: str, description: str = "") -> str:
-    title = SITE_TITLE if page_title == SITE_TITLE else f"{page_title} | {SITE_TITLE}"
-    description = description or SITE_TAGLINE
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="{escape_attr(description)}">
-  <meta property="og:title" content="{escape_attr(page_title)}">
-  <meta property="og:description" content="{escape_attr(description)}">
-  <meta name="color-scheme" content="light dark">
-  <title>{html.escape(title)}</title>
-  <script>
-    (() => {{
-      let theme = null;
-      try {{
-        theme = localStorage.getItem("theme");
-      }} catch {{}}
-      if (theme === "light" || theme === "dark") {{
-        document.documentElement.dataset.theme = theme;
-      }}
-    }})();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&family=Marcellus&family=Quattrocento+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/main.css">
-  <link rel="alternate" type="application/rss+xml" title="{escape_attr(SITE_TITLE)}" href="{RSS_PATH}">
-</head>
-<body>
-<header>
-  <h1><a class="site-title" href="/">{html.escape(SITE_TITLE)}</a></h1>
-  <p class="header-meta">
-    <span>{html.escape(SITE_TAGLINE)}</span>
-    <button class="theme-toggle" type="button" data-theme-toggle hidden>◐</button>
-  </p>
-</header>
-<main class="page-content" aria-label="Content">
-{content}
-</main>
-<script>
-  (() => {{
-    const button = document.querySelector("[data-theme-toggle]");
-    if (!button) return;
-
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const storedTheme = () => {{
-      try {{
-        return localStorage.getItem("theme");
-      }} catch {{
-        return null;
-      }}
-    }};
-    const storeTheme = theme => {{
-      try {{
-        localStorage.setItem("theme", theme);
-      }} catch {{}}
-    }};
-    const systemTheme = () => media.matches ? "dark" : "light";
-    const currentTheme = () => {{
-      const theme = storedTheme();
-      return theme === "light" || theme === "dark" ? theme : systemTheme();
-    }};
-    const syncInteractiveFrames = theme => {{
-      document.querySelectorAll(".interactive-frame").forEach(frame => {{
-        frame.contentWindow?.postMessage({{ type: "interactive-theme", theme }}, location.origin);
-      }});
-    }};
-    const syncButton = () => {{
-      const theme = currentTheme();
-      const nextTheme = theme === "dark" ? "light" : "dark";
-      button.setAttribute("aria-label", `Switch to ${{nextTheme}} mode`);
-      button.setAttribute("title", `Switch to ${{nextTheme}} mode`);
-      button.hidden = false;
-    }};
-
-    button.addEventListener("click", () => {{
-      const nextTheme = currentTheme() === "dark" ? "light" : "dark";
-      document.documentElement.dataset.theme = nextTheme;
-      storeTheme(nextTheme);
-      syncButton();
-      syncInteractiveFrames(nextTheme);
-    }});
-
-    media.addEventListener("change", () => {{
-      if (storedTheme() !== "light" && storedTheme() !== "dark") {{
-        syncButton();
-        syncInteractiveFrames(systemTheme());
-      }}
-    }});
-
-    window.addEventListener("message", event => {{
-      if (event.origin !== location.origin || event.data?.type !== "interactive-resize") return;
-      document.querySelectorAll(".interactive-frame").forEach(frame => {{
-        if (frame.contentWindow === event.source) frame.style.height = `${{event.data.height}}px`;
-      }});
-    }});
-    document.querySelectorAll(".interactive-frame").forEach(frame => {{
-      frame.addEventListener("load", () => syncInteractiveFrames(currentTheme()));
-    }});
-
-    syncButton();
-    syncInteractiveFrames(currentTheme());
-  }})();
-</script>
-</body>
-</html>
-"""
+def template(name: str, **values: str) -> str:
+    markup = (ROOT / "templates" / f"{name}.html").read_text(encoding="utf-8")
+    return Template(markup).substitute(values)
 
 
-def write_page(path: Path, html_text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(html_text, encoding="utf-8")
+def icon(name: str) -> str:
+    return f'<svg aria-hidden="true" class="icon {name}"><use href="#i-{name}"/></svg>'
 
 
-def load_posts() -> list[dict[str, object]]:
-    posts: list[dict[str, object]] = []
+def illustration(name: str) -> str:
+    svg = (ROOT / "assets/art" / (name + ".svg")).read_text(encoding="utf-8")
+    return svg.replace("<svg ", '<svg aria-hidden="true" ', 1)
+
+
+def render_base(page_title: str, content: str, path: str, description: str = "") -> str:
+    links = [
+        ("/", "Home"),
+        ("/about/", "About"),
+        ("/posts/", "Blog"),
+        ("/books/", "Books"),
+        ("/thoughts/", "Subway Thoughts"),
+        ("/#arcade", f"{icon('game')} Arcade"),
+    ]
+    nav = []
+    for url, label in links:
+        current = path == url or (url == "/posts/" and path.startswith(url))
+        active = ' aria-current="page"' if current else ""
+        nav.append(f'<a href="{url}"{active}>{label}</a>')
+
+    title = SITE_TITLE if path == "/" else f"{page_title} | Ameer"
+    return template(
+        "base",
+        title=html.escape(title),
+        page_title=escape_attr(page_title),
+        url=SITE_URL + path,
+        description=escape_attr(description or SITE_TAGLINE),
+        symbols=(ROOT / "templates/icons.svg").read_text(encoding="utf-8"),
+        nav="".join(nav),
+        mask=illustration("mask"),
+        github=GITHUB_URL,
+        linkedin=LINKEDIN_URL,
+        content=content,
+        moon=icon("moon"),
+        sun=icon("sun"),
+        menu=icon("menu"),
+        close=icon("close"),
+        rss=icon("rss"),
+        heart=icon("heart"),
+        arrow=icon("arrow"),
+    )
+
+
+def publish(path: str, title: str, content: str, description: str = "") -> None:
+    file = SITE / path.strip("/") / "index.html"
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(render_base(title, content, path, description), encoding="utf-8")
+
+
+def portrait(name: str, alt: str, size: int) -> str:
+    return f"""<picture class="doodle">
+      <source media="(prefers-reduced-motion: reduce)" srcset="/assets/art/{name}-still.webp">
+      <img src="/assets/art/{name}.webp" alt="{alt}" width="{size}" height="{size}">
+    </picture>"""
+
+
+def load_posts() -> list[dict]:
+    posts: list[dict] = []
+    slugs = set()
 
     for path in sorted(POSTS.glob("*.md")):
         data, body = read_page(path)
         date = parse_date(data["date"])
         slug = data.get("slug") or slug_from_path(path)
+        category = data.get("category", "tech").lower()
+        if category not in ("tech", "life") or not re.fullmatch(
+            r"[A-Za-z0-9_-]+", slug
+        ):
+            raise ValueError(f"Invalid slug or category in {path}")
+        if slug in slugs:
+            raise ValueError(f"Duplicate post URL for {path}")
+        slugs.add(slug)
         title = data["title"]
         description = data.get("description", "")
         series = data.get("series", "")
         post = {
             "title": title,
             "date": date,
-            "date_text": display_date(date),
-            "slug": slug,
+            "category": category,
             "url": f"/posts/{slug}/",
             "series": series,
             "description": description,
@@ -302,53 +271,214 @@ def load_posts() -> list[dict[str, object]]:
     return posts
 
 
-def post_list(posts: list[dict[str, object]], include_archive: bool = True) -> str:
-    rows = [
-        '<li class="post-list-item">',
-        '  <span class="post-list-date list-header">date</span>',
-        '  <span class="post-list-link list-header">link</span>',
-        '  <span class="post-list-series list-header">series</span>',
-        "</li>",
-    ]
-
+def post_list(posts: list[dict]) -> str:
+    rows = []
     for post in posts:
-        series = f"({html.escape(str(post['series']))})" if post["series"] else ""
-        rows.extend(
-            [
-                '<li class="post-list-item">',
-                f'  <span class="post-list-date">{html.escape(str(post["date_text"]))}</span>',
-                f'  <a class="post-list-link" href="{escape_attr(str(post["url"]))}">{html.escape(str(post["title"]))}</a>',
-                f'  <span class="post-list-series">{series}</span>',
-                "</li>",
-            ]
-        )
-
-    if include_archive:
-        rows.extend(
-            [
-                '<li class="post-list-item archive-row">',
-                '  <span class="post-list-date"></span>',
-                '  <a class="post-list-link" href="/posts/">archive...</a>',
-                '  <span class="post-list-series"></span>',
-                "</li>",
-            ]
-        )
-
-    return '<ul id="post-list">\n' + "\n".join(rows) + "\n</ul>"
+        date = post["date"]
+        series = html.escape(post["series"])
+        if series:
+            series = f"<span>{series}</span>"
+        rows.append(f"""<li><a href="{post["url"]}">
+            <strong>{html.escape(post["title"])}</strong>
+            <small><time datetime="{date}">{date:%b %d, %Y}</time>{series}</small>
+            {icon("open")}
+        </a></li>""")
+    return '<ul class="posts">' + "".join(rows) + "</ul>"
 
 
-def render_index(posts: list[dict[str, object]]) -> None:
-    content = "\n".join(
-        [
-            '<p><a href="/about/">about</a></p>',
-            post_list(posts[:5], include_archive=True),
-            f'<p><a href="{RSS_PATH}">rss</a></p>',
-        ]
+def back(href: str = "/", label: str = "Home") -> str:
+    return f'<a class="more back" href="{href}">{icon("arrow")} {label}</a>'
+
+
+def collection(art: str, title: str, intro: str, body: str) -> str:
+    return f"""<div class="inner wrap">{back()}
+        <div class="page-title"><h1>{title}</h1>
+          <img src="/assets/art/{art}.svg" width="155" height="94" alt="">
+        </div><p class="lede">{intro}</p>{body}</div>"""
+
+
+def filter_sections(groups: list[tuple[str, str, str]]) -> str:
+    """Keep all sections readable without JS. Hash links preserve the chosen list."""
+    nav = "".join(f'<a href="#{key}">{name}</a>' for key, name, _ in groups)
+    panels = "".join(
+        f'<section id="{key}"><h2>{name}</h2>{body}</section>'
+        for key, name, body in groups
     )
-    write_page(SITE / "index.html", render_base(SITE_TITLE, content))
+    return f'<div class="collection"><nav aria-label="Show">{nav}</nav>{panels}</div>'
 
 
-def render_rss(posts: list[dict[str, object]]) -> None:
+def render_archive(posts: list[dict]) -> None:
+    groups = []
+    for key, name in [("tech", "Tech"), ("life", "Life")]:
+        items = [p for p in posts if p["category"] == key]
+        contents = (
+            post_list(items) if items else '<p class="empty">No posts here yet.</p>'
+        )
+        groups.append((key, name, contents))
+    body = (
+        filter_sections(groups)
+        + f'<a class="more" href="{RSS_PATH}">{icon("rss")} Subscribe via RSS</a>'
+    )
+    intro = "Notes on software, data, and life away from the keyboard."
+    publish("/posts/", "Blog", collection("blog", "Blog", intro, body), intro)
+
+
+def render_posts(posts: list[dict]) -> None:
+    for post in posts:
+        title, date = post["title"], post["date"]
+        content = f"""<article class="inner article wrap">
+            {back("/posts/#" + post["category"], "Blog")}
+            <h1>{html.escape(title)}</h1>
+            <time datetime="{date}">{date:%B %d, %Y}</time>
+            <div class="prose">{post["body"]}</div>
+            {back("/posts/#" + post["category"], "All " + post["category"] + " posts")}
+        </article>"""
+        publish(post["url"], title, content, post["description"])
+
+
+def render_about() -> None:
+    data, body = read_page(CONTENT / "about.md")
+    date = parse_date(data["date"])
+    body = body.replace("{{LINKEDIN_URL}}", LINKEDIN_URL).replace(
+        "{{GITHUB_URL}}", GITHUB_URL
+    )
+    content = f"""<article class="inner about wrap">
+        {back()}
+        <div class="welcome">
+          <h1>About me</h1>
+          {portrait("waiving", "A doodle of Ameer waving hello", 312)}
+        </div>
+        <div class="prose">{markdown_to_html(body)}</div>
+        <time datetime="{date}">{display_date(date)}</time>
+    </article>"""
+    publish("/about/", "About me", content, data.get("description", ""))
+
+
+def book_entry(book: dict, preview: bool = False) -> str:
+    title, author = html.escape(book["title"]), html.escape(book["author"])
+    if book.get("cover") == "island":
+        cover = '<img src="/assets/art/island.svg" width="90" height="132" alt="">'
+    else:
+        cover = f'<div class="book-cover" aria-hidden="true">{title}</div>'
+    details = []
+    if book.get("finished"):
+        value = book["finished"]
+        date = dt.date.fromisoformat(value + "-01" if len(value) == 7 else value)
+        details.append(f'<time datetime="{value}">{date:%b %Y}</time>')
+    if book.get("rating") is not None:
+        n = book["rating"]
+        if type(n) is not int or n not in range(1, 6):
+            raise ValueError("Book ratings must be from 1 to 5")
+        details.append(
+            f'<span class="stars" role="img" aria-label="{n} out of 5 stars">{"★" * n}{"☆" * (5 - n)}</span>'
+        )
+    first = '<p class="first-book">My first read</p>' if book.get("first") else ""
+    review = ""
+    if book.get("review") and not preview:
+        review = f'<p class="review">{inline_markup(book["review"])}</p>'
+    return f"""<div class="book-row">{cover}
+        <div><h3>{title}</h3><p>{author}</p><small>{"".join(details)}</small>{first}{review}</div>
+    </div>"""
+
+
+def render_books(books: list[dict]) -> str:
+    labels = {"read": "Read", "reading": "Reading", "want": "To read"}
+    if any(b["status"] not in labels for b in books):
+        raise ValueError("Unknown book status")
+    groups = []
+    for key, label in labels.items():
+        entries = [book_entry(b) for b in books if b["status"] == key]
+        groups.append(
+            (
+                key,
+                label,
+                "".join(entries) or '<p class="empty">Nothing on this shelf yet.</p>',
+            )
+        )
+    intro = "What I’ve read, what I’m reading and what’s next."
+    publish(
+        "/books/",
+        "Bookshelf",
+        collection("books", "Bookshelf", intro, filter_sections(groups)),
+        intro,
+    )
+    if not books:
+        return "<p>Nothing on this shelf yet.</p>"
+    featured = next((b for b in books if b["status"] == "reading"), books[0])
+    return f'<a class="featured" href="/books/#{featured["status"]}">{book_entry(featured, True)}</a>'
+
+
+def render_thoughts() -> str:
+    thoughts = []
+    preview = ""
+    for path in sorted((CONTENT / "thoughts").glob("*.md"), reverse=True):
+        meta, body = read_page(path)
+        if not thoughts:
+            preview = html.escape(textwrap.shorten(body, width=110, placeholder="…"))
+        credit = []
+        if meta.get("source"):
+            credit.append(html.escape(meta["source"]))
+        if meta.get("date"):
+            credit.append(parse_date(meta["date"]).strftime("%b %d, %Y"))
+        caption = f"<figcaption>{' · '.join(credit)}</figcaption>" if credit else ""
+        thoughts.append(f"<figure>{markdown_to_html(body)}{caption}</figure>")
+    intro = "Little moments, movie lines and thoughts I want to remember."
+    publish(
+        "/thoughts/",
+        "Subway Thoughts",
+        collection(
+            "subway",
+            "Subway Thoughts",
+            intro,
+            f'<div class="thoughts">{"".join(thoughts)}</div>',
+        ),
+        intro,
+    )
+    return f"<p>{preview}</p>"
+
+
+def music_player() -> str:
+    # The local preview can serve a private audio file outside the published tree.
+    audio = (
+        '<audio preload="none" src="/preview-track.mp3"></audio>'
+        if PREVIEW_AUDIO
+        else ""
+    )
+    return template(
+        "player",
+        youtube="https://youtu.be/7aUZtDaxS60",
+        audio=audio,
+        play=icon("play"),
+        pause=icon("pause"),
+        restart=icon("restart"),
+        open_icon=icon("open"),
+    )
+
+
+def render_index(posts: list[dict], reading: str, note: str) -> None:
+    content = template(
+        "home",
+        github=GITHUB_URL,
+        linkedin=LINKEDIN_URL,
+        laptop=portrait("laptop-thumbs", "Ameer coding in a Spider-Man shirt", 352),
+        swing=illustration("swing"),
+        recent=post_list(posts[:3]),
+        player=music_player(),
+        reading=reading,
+        note=note,
+        arrow=icon("arrow"),
+        gh=icon("github"),
+        li=icon("linkedin"),
+        pen=icon("pen"),
+        heart=icon("heart"),
+        book=icon("book"),
+        open_icon=icon("open"),
+        game=icon("game"),
+    )
+    publish("/", SITE_TITLE, content)
+
+
+def render_rss(posts: list[dict]) -> None:
     ET.register_namespace("atom", "http://www.w3.org/2005/Atom")
     rss = ET.Element("rss", {"version": "2.0"})
     channel = ET.SubElement(rss, "channel")
@@ -394,62 +524,12 @@ def render_rss(posts: list[dict[str, object]]) -> None:
     tree.write(SITE / RSS_PATH.lstrip("/"), encoding="utf-8", xml_declaration=True)
 
 
-def render_archive(posts: list[dict[str, object]]) -> None:
-    content = "\n".join(
-        [
-            '<a href="/">&lt;&lt;&lt;</a>',
-            "<article>",
-            '<p class="post-meta">all posts</p>',
-            "<h1>archive</h1>",
-            post_list(posts, include_archive=False),
-            "</article>",
-        ]
-    )
-    write_page(SITE / "posts" / "index.html", render_base("archive", content, "All posts"))
-
-
-def render_posts(posts: list[dict[str, object]]) -> None:
-    for post in posts:
-        published = post["date"]
-        assert isinstance(published, dt.date)
-        content = "\n".join(
-            [
-                '<a href="/">&lt;&lt;&lt;</a>',
-                "<article>",
-                '<p class="post-meta">',
-                f'  <time datetime="{published.isoformat()}">{html.escape(str(post["date_text"]))}</time>',
-                "</p>",
-                f"<h1>{html.escape(str(post['title']))}</h1>",
-                str(post["body"]),
-                "</article>",
-            ]
-        )
-        path = SITE / "posts" / str(post["slug"]) / "index.html"
-        write_page(path, render_base(str(post["title"]), content, str(post["description"])))
-
-
-def render_about() -> None:
-    data, body = read_page(CONTENT / "about.md")
-    date = parse_date(data["date"])
-    body = body.replace("{{LINKEDIN_URL}}", LINKEDIN_URL)
-    body = body.replace("{{GITHUB_URL}}", GITHUB_URL)
-    content = "\n".join(
-        [
-            '<a href="/">&lt;&lt;&lt;</a>',
-            "<article>",
-            '<p class="post-meta">',
-            f'  <time datetime="{date.isoformat()}">{display_date(date)}</time>',
-            "</p>",
-            "<h1>about</h1>",
-            markdown_to_html(body),
-            "</article>",
-        ]
-    )
-    write_page(SITE / "about" / "index.html", render_base("about", content, data.get("description", "")))
-
-
 def copy_assets() -> None:
-    shutil.copytree(ROOT / "assets", SITE / "assets", dirs_exist_ok=True)
+    shutil.copytree(
+        ROOT / "assets",
+        SITE / "assets",
+        ignore=shutil.ignore_patterns("*.excalidraw", ".DS_Store", "*.mp3"),
+    )
     shutil.copyfile(ROOT / "CNAME", SITE / "CNAME")
     (SITE / ".nojekyll").write_text("", encoding="utf-8")
 
@@ -457,7 +537,8 @@ def copy_assets() -> None:
 def main() -> None:
     clean_site()
     posts = load_posts()
-    render_index(posts)
+    books = json.loads((CONTENT / "books.json").read_text(encoding="utf-8"))
+    render_index(posts, render_books(books), render_thoughts())
     render_rss(posts)
     render_archive(posts)
     render_posts(posts)
