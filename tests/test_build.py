@@ -23,11 +23,23 @@ class SiteTests(unittest.TestCase):
         index = (self.site / "index.html").read_text()
         self.assertNotIn("preview-track.mp3", index)
         self.assertEqual(list(self.site.rglob("*.mp3")), [])
-        self.assertIn("<title>Ameer - Your friendly neighbourhood Spider-Man!</title>", index)
+        self.assertFalse((self.site / "skills").exists())
+        self.assertFalse((self.site / ".agents").exists())
+        self.assertIn('href="/work/">Work</a>', index)
+        self.assertIn('href="/thoughts/">Notes</a>', index)
+        self.assertIn("Notes to Self", index)
+        self.assertIn(
+            "<title>Ameer - Your friendly neighbourhood Spider-Man!</title>", index
+        )
         self.assertIn('property="og:title" content="Ameer - Software Engineer"', index)
         self.assertNotIn("<audio", index)
         self.assertNotRegex(index.lower(), r"youtu(?:be|\.be)")
-        self.assertEqual(index.count('src="https://open.spotify.com/embed/track/6Ec5LeRzkisa5KJtwLfOoW?'), 1)
+        self.assertEqual(
+            index.count(
+                'src="https://open.spotify.com/embed/track/6Ec5LeRzkisa5KJtwLfOoW?'
+            ),
+            1,
+        )
         self.assertIn("encrypted-media", index)
         self.assertNotIn('id="spotify-template"', index)
         self.assertTrue((self.site / ".nojekyll").exists())
@@ -40,7 +52,9 @@ class SiteTests(unittest.TestCase):
         )
         for path in self.site.rglob("*"):
             if path.suffix in {".html", ".xml", ".css", ".js", ".svg"}:
-                self.assertNotIn(chr(0x2014), html.unescape(path.read_text()), str(path))
+                self.assertNotIn(
+                    chr(0x2014), html.unescape(path.read_text()), str(path)
+                )
         for page in self.site.rglob("index.html"):
             for url in re.findall(r'(?:href|src|srcset)="(/[^"]*)"', page.read_text()):
                 dest = url.split("#")[0]
@@ -54,6 +68,50 @@ class SiteTests(unittest.TestCase):
             player = build.music_player()
         self.assertIn('src="/preview-track.mp3"', player)
         self.assertNotIn("<iframe", player)
+
+    def test_work_homepage_tracks_the_current_role(self):
+        old = dict(
+            name="Earlier",
+            logo="tcs.png",
+            linkedin="earlier",
+            role="Engineer",
+            start="2020-01",
+            end="2023-07",
+            summary="First job.",
+        )
+        new = dict(
+            name="Current",
+            logo="deepintent.png",
+            linkedin="current",
+            role="R&D",
+            start="2023-07",
+            summary="Current job.",
+        )
+        project = dict(
+            name="Project", logo="flink.png", repo="apache/flink", summary="Fixes."
+        )
+        work = {"jobs": [old, new], "contributions": [project]}
+        preview = build.render_work(work)
+        self.assertIn("Current", preview)
+        self.assertIn("R&amp;D", preview)
+        self.assertNotIn("Earlier", preview)
+        self.assertNotIn("Project", preview)
+        page = (self.site / "work/index.html").read_text()
+        self.assertLess(page.index("Current job"), page.index("First job"))
+        self.assertIn("https://www.linkedin.com/company/earlier/", page)
+        self.assertIn(
+            "https://github.com/apache/flink/pulls?q=is%3Apr+author%3Aameeer-in", page
+        )
+        new["end"] = "2025-05"
+        self.assertEqual(build.render_work(work), "")
+        new["end"] = "2019-02"
+        with self.assertRaises(ValueError):
+            build.render_work(work)
+        del new["end"], old["end"]
+        with self.assertRaises(ValueError):
+            build.render_work(work)
+        with self.assertRaises(ValueError):
+            build.work_link(dict(new, linkedin="current/../../other"))
 
     def test_portraits_keep_looping(self):
         for name in ("laptop-thumbs", "waiving"):
@@ -105,6 +163,10 @@ class SiteTests(unittest.TestCase):
         self.assertIn("Later", page)
         with self.assertRaises(ValueError):
             build.book_entry({**books[0], "rating": 7})
+        with self.assertRaises(ValueError):
+            build.render_books([*books, dict(books[0], title="  FINISHED  ")])
+        with self.assertRaises(ValueError):
+            build.render_books([dict(books[0], finished="2024-02-31")])
 
     def test_thoughts_and_safe_markup(self):
         thoughts = self.site.parent / "thoughts"
@@ -116,6 +178,15 @@ class SiteTests(unittest.TestCase):
         page = (self.site / "thoughts/index.html").read_text()
         self.assertIn("A &amp; B", page)
         self.assertLess(page.index("<p>Two"), page.index("<p>One"))
+        with patch.object(build, "CONTENT", self.site.parent):
+            (thoughts / "001.md").write_text("---\npinned: true\n---\nOne")
+            self.assertEqual(build.render_thoughts(), "<p>One</p>")
+            pinned = (self.site / "thoughts/index.html").read_text()
+            self.assertLess(pinned.index("<p>One"), pinned.index("<p>Two"))
+            self.assertEqual(pinned.count("data-pinned"), 1)
+            (thoughts / "003.md").write_text("---\npinned: true\n---\nThree")
+            with self.assertRaises(ValueError):
+                build.render_thoughts()
         rendered = build.markdown_to_html("[click](javascript:alert) <script>")
         self.assertNotIn("href=", rendered)
         self.assertNotIn("<script>", rendered)

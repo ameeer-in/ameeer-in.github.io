@@ -20,7 +20,7 @@ PREVIEW_AUDIO = False
 
 SITE_TITLE = "Ameer - Software Engineer"
 HOME_TAB_TITLE = "Ameer - Your friendly neighbourhood Spider-Man!"
-SITE_TAGLINE = "Ameer’s writing on backend engineering, data systems and life, plus a bookshelf, Subway Thoughts and a tiny arcade."
+SITE_TAGLINE = "Ameer’s work and writing on data, AI, backend systems and life, plus a bookshelf, Notes to Self and a tiny arcade."
 SITE_URL = "https://ameeer.in"
 LINKEDIN_URL = "https://www.linkedin.com/in/ameerraja/"
 GITHUB_URL = "https://github.com/ameeer-in"
@@ -191,9 +191,10 @@ def render_base(page_title: str, content: str, path: str, description: str = "")
     links = [
         ("/", "Home"),
         ("/about/", "About"),
+        ("/work/", "Work"),
         ("/posts/", "Blog"),
         ("/books/", "Books"),
-        ("/thoughts/", "Subway Thoughts"),
+        ("/thoughts/", "Notes"),
         ("/#arcade", f"{icon('game')} Arcade"),
     ]
     nav = []
@@ -291,11 +292,11 @@ def back(href: str = "/", label: str = "Home") -> str:
     return f'<a class="more back" href="{href}">{icon("arrow")} {label}</a>'
 
 
-def collection(art: str, title: str, intro: str, body: str) -> str:
+def collection(art: str, title: str, intro: str, body: str, action: str = "") -> str:
     return f"""<div class="inner wrap">{back()}
         <div class="page-title"><h1>{title}</h1>
           <img src="/assets/art/{art}.svg" width="155" height="94" alt="">
-        </div><p class="lede">{intro}</p>{body}</div>"""
+        </div><div class="collection-intro"><p class="lede">{intro}</p>{action}</div>{body}</div>"""
 
 
 def filter_sections(groups: list[tuple[str, str, str]]) -> str:
@@ -384,6 +385,18 @@ def book_entry(book: dict, preview: bool = False) -> str:
 
 def render_books(books: list[dict]) -> str:
     labels = {"read": "Read", "reading": "Reading", "want": "To read"}
+    seen = set()
+    for book in books:
+        key = tuple(
+            " ".join(book[field].casefold().split()) for field in ("title", "author")
+        )
+        if not all(key) or key in seen:
+            raise ValueError(f"Missing or duplicate book: {key}")
+        seen.add(key)
+        if book.get("finished") and not re.fullmatch(
+            r"\d{4}-\d{2}(-\d{2})?", book["finished"]
+        ):
+            raise ValueError("Use YYYY-MM or YYYY-MM-DD for a finished book")
     if any(b["status"] not in labels for b in books):
         raise ValueError("Unknown book status")
     groups = []
@@ -409,11 +422,26 @@ def render_books(books: list[dict]) -> str:
     return f'<a class="featured" href="/books/#{featured["status"]}">{book_entry(featured, True)}</a>'
 
 
+def load_thoughts() -> list[tuple[dict, str]]:
+    notes = []
+    pinned = None
+    for path in sorted((CONTENT / "thoughts").glob("*.md"), reverse=True):
+        meta, body = read_page(path)
+        if not body or meta.get("pinned", "false") not in {"true", "false"}:
+            raise ValueError(f"Check note text and pinned flag in {path.name}")
+        if meta.get("pinned") == "true":
+            if pinned:
+                raise ValueError("Only one note can be pinned")
+            pinned = (meta, body)
+        else:
+            notes.append((meta, body))
+    return [pinned, *notes] if pinned else notes
+
+
 def render_thoughts() -> str:
     thoughts = []
     preview = ""
-    for path in sorted((CONTENT / "thoughts").glob("*.md"), reverse=True):
-        meta, body = read_page(path)
+    for meta, body in load_thoughts():
         if not thoughts:
             preview = html.escape(textwrap.shorten(body, width=110, placeholder="…"))
         credit = []
@@ -422,20 +450,104 @@ def render_thoughts() -> str:
         if meta.get("date"):
             credit.append(parse_date(meta["date"]).strftime("%b %d, %Y"))
         caption = f"<figcaption>{' · '.join(credit)}</figcaption>" if credit else ""
-        thoughts.append(f"<figure>{markdown_to_html(body)}{caption}</figure>")
+        pin = " data-pinned" if meta.get("pinned") == "true" else ""
+        thoughts.append(f"<figure{pin}>{markdown_to_html(body)}{caption}</figure>")
     intro = "Little moments, movie lines and thoughts I want to remember."
+    shuffle = f'<button type="button" class="more shuffle-notes" hidden>{icon("shuffle")} Shuffle</button>'
     publish(
         "/thoughts/",
-        "Subway Thoughts",
+        "Notes to Self",
         collection(
-            "subway",
-            "Subway Thoughts",
+            "notes",
+            "Notes to Self",
             intro,
             f'<div class="thoughts">{"".join(thoughts)}</div>',
+            action=shuffle,
         ),
         intro,
     )
     return f"<p>{preview}</p>"
+
+
+def work_link(entry: dict, *, contribution: bool = False) -> str:
+    logo = entry["logo"]
+    if (
+        not re.fullmatch(r"[a-z0-9-]+\.(?:png|svg|webp)", logo)
+        or not (ROOT / "assets/marks" / logo).is_file()
+    ):
+        raise ValueError(f"Invalid or missing work logo: {logo}")
+    if not contribution:
+        if not re.fullmatch(r"[a-zA-Z0-9-]+", entry["linkedin"]):
+            raise ValueError("Use a LinkedIn company slug")
+        url = f"https://www.linkedin.com/company/{entry['linkedin']}/"
+        platform = "LinkedIn"
+    else:
+        if not re.fullmatch(
+            r"[a-zA-Z0-9-]+/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*", entry["repo"]
+        ):
+            raise ValueError("Use a GitHub owner/repository")
+        url = f"https://github.com/{entry['repo']}"
+        platform = "GitHub"
+    name = html.escape(entry["name"])
+    return f"""<a class="organization" href="{url}" aria-label="{name} on {platform}">
+        <img class="mark" src="/assets/marks/{logo}" width="52" height="52" alt="">
+        {name}&nbsp;{icon("open")}</a>"""
+
+
+def work_month(value: str) -> str:
+    if not re.fullmatch(r"\d{4}-\d{2}", value):
+        raise ValueError("Use YYYY-MM for employment dates")
+    date = dt.date.fromisoformat(value + "-01")
+    return f'<time datetime="{value}">{date:%b %Y}</time>'
+
+
+def render_work(work: dict) -> str:
+    jobs, projects = [], []
+    current = ""
+    for job in sorted(work["jobs"], key=lambda entry: entry["start"], reverse=True):
+        role = html.escape(job["role"])
+        start = work_month(job["start"])
+        link = work_link(job)
+        if job.get("end"):
+            end = work_month(job["end"])
+            if job["end"] < job["start"]:
+                raise ValueError("Employment ends before it starts")
+        else:
+            if current:
+                raise ValueError("Only one employer can be featured on the homepage")
+            end = "Present"
+            current = f"""<section class="current-work" aria-label="Current work">
+                <div class="work-entry">
+                  <h2>Currently at {link}</h2>
+                  <p>{role}</p>
+                </div>
+                <a class="more" href="/work/">All work {icon("arrow")}</a>
+            </section>"""
+        jobs.append(f"""<li class="work-entry">
+            <h2>{link}</h2><small>{start} - {end}</small>
+            <p class="role">{role}</p>
+            <p>{inline_markup(job["summary"])}</p>
+        </li>""")
+    for project in work["contributions"]:
+        link = work_link(project, contribution=True)
+        pulls = (
+            f"https://github.com/{project['repo']}/pulls?q=is%3Apr+author%3Aameeer-in"
+        )
+        projects.append(f"""<li class="work-entry">
+            <h3>{link}</h3>
+            <p>{inline_markup(project["summary"])}</p>
+            <a class="more" href="{pulls}" aria-label="My pull requests for {escape_attr(project["name"])}">
+              My pull requests {icon("open")}
+            </a>
+        </li>""")
+    page = template("work", back=back(), jobs="".join(jobs), projects="".join(projects))
+    publish(
+        "/work/",
+        "Work",
+        page,
+        "My work in data, AI and backend engineering, and my open source contributions.",
+    )
+    return current
 
 
 def music_player() -> str:
@@ -449,7 +561,7 @@ def music_player() -> str:
     )
 
 
-def render_index(posts: list[dict], reading: str, note: str) -> None:
+def render_index(posts: list[dict], reading: str, note: str, current_work: str) -> None:
     content = template(
         "home",
         github=GITHUB_URL,
@@ -460,6 +572,7 @@ def render_index(posts: list[dict], reading: str, note: str) -> None:
         player=music_player(),
         reading=reading,
         note=note,
+        current_work=current_work,
         arrow=icon("arrow"),
         gh=icon("github"),
         li=icon("linkedin"),
@@ -532,7 +645,8 @@ def main() -> None:
     clean_site()
     posts = load_posts()
     books = json.loads((CONTENT / "books.json").read_text(encoding="utf-8"))
-    render_index(posts, render_books(books), render_thoughts())
+    work = json.loads((CONTENT / "work.json").read_text(encoding="utf-8"))
+    render_index(posts, render_books(books), render_thoughts(), render_work(work))
     render_rss(posts)
     render_archive(posts)
     render_posts(posts)

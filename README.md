@@ -22,9 +22,14 @@ The public build and the default preview use the same compact Spotify player. Pr
 
 - **About** lives in `content/about.md`. The adventure photo is `assets/img/ameer.jpg`.
 - **Blog** entries live in `content/posts/`. Save as `YYYY-MM-DD-short-title.md` with the header below. Omit `category` for Tech. Use `category: life` for Life. Keep existing slugs stable for the archive and RSS at `/index.xml`.
-- **Subway Thoughts** are Markdown files under `content/thoughts/`. Add `002.md`, then `003.md`, and so on. A single sentence is enough. Optional front matter accepts `date` and `source`. Files sort by filename in reverse order. The homepage shows the latest thought.
+- **Notes to Self** uses numbered Markdown files in `content/thoughts/`. Add the next number with leading zeros. Optional front matter accepts `date`, `source` and `pinned: true`. One pinned note leads the homepage and `/thoughts/`. Other notes appear newest first. Shuffle leaves the pinned note in place.
+- **Work** lives in `content/work.json`. Use YYYY-MM for job dates. Omit the end date for the role featured on the homepage. The Work page also lists former employers and Apache contributions. Each company links to its LinkedIn page. Each project links to its repository and Ameer's pull requests.
 - **Books** live in `content/books.json`. Add an object with `title`, `author` and `status` of `read`, `reading` or `want`. Optional fields include `finished` (YYYY-MM or YYYY-MM-DD), `rating` (1–5) and `review`. The first entry marked `reading` appears on the homepage. Otherwise the first item in the file appears. The first-read marker and island illustration belong to the Christie entry.
 - **Layout** lives in `templates/`, the section builders in `build.py` and styling in `assets/css/main.css`. The portrait animations loop continuously. Visitors who prefer reduced motion see stills. The local Figtree, Bangers and Caveat fonts include their licenses under `assets/fonts/`.
+
+The repository skill [ameeer-portfolio](skills/ameeer-portfolio/SKILL.md) handles books, notes, roles and contributions. For example, ask `$ameeer-portfolio Add The Hobbit by J.R.R. Tolkien to my reading list`. Run `python3 skills/ameeer-portfolio/scripts/validate_content.py` to check the content without replacing your current build.
+
+The marks in `assets/marks/` identify the respective employers and projects. The sources are [DeepIntent](https://deepintent.com/), [Guidewire](https://www.guidewire.com/), [TCS](https://www.tcs.com/), [Apache Magpie](https://magpie.apache.org/favicon.svg) and [Apache Flink](https://flink.apache.org/img/logo/png/100/flink_squirrel_100_color.png). Guidewire and TCS use their site icons from Google's favicon cache.
 
 A new Life post can look like this.
 

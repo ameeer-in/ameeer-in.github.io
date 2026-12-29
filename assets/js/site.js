@@ -68,6 +68,21 @@
     if (!e.target.closest(".mast")) openMenu(false);
   });
 
+  const shuffle = document.querySelector(".shuffle-notes");
+  const notes = document.querySelector(".thoughts");
+  if (shuffle && notes && notes.querySelectorAll("figure:not([data-pinned])").length > 1) {
+    shuffle.hidden = false;
+    shuffle.addEventListener("click", () => {
+      const cards = Array.from(notes.querySelectorAll("figure:not([data-pinned])"));
+      // Always bring a different note to the front, keeping the pin in place.
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * i);
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      notes.append(...cards);
+    });
+  }
+
   const lists = document.querySelector(".collection");
   if (lists) {
     const choices = lists.querySelectorAll("nav a");

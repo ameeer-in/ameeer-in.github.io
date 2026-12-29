@@ -1,0 +1,44 @@
+{
+  "jobs": [
+    {
+      "name": "DeepIntent",
+      "linkedin": "deepintent",
+      "logo": "deepintent.png",
+      "role": "Senior Software Engineer",
+      "start": "2025-12",
+      "summary": "I build the backend, data pipelines and AI features for Outcomes, helping healthcare advertisers measure the impact of their campaigns."
+    },
+    {
+      "name": "Guidewire",
+      "linkedin": "guidewire-software",
+      "logo": "guidewire.png",
+      "role": "Software Engineer, Data",
+      "start": "2023-06",
+      "end": "2025-12",
+      "summary": "My batch and streaming pipelines gathered data from websites worldwide to help insurers assess cyber risk. Guidewire Cyence draws on [400 data sources](https://www.guidewire.com/products/analytics)."
+    },
+    {
+      "name": "Tata Consultancy Services",
+      "linkedin": "tata-consultancy-services",
+      "logo": "tcs.png",
+      "role": "Data Engineer",
+      "start": "2021-01",
+      "end": "2023-06",
+      "summary": "I helped a large hotel chain bring data from over 200 applications into one analytics platform."
+    }
+  ],
+  "contributions": [
+    {
+      "name": "Apache Magpie",
+      "repo": "apache/magpie",
+      "logo": "magpie.svg",
+      "summary": "I added a history of pull request decisions so maintainers can review and undo changes safely."
+    },
+    {
+      "name": "Apache Flink",
+      "repo": "apache/flink",
+      "logo": "flink.png",
+      "summary": "I worked on fixes to keep streaming results consistent when jobs restart from saved state."
+    }
+  ]
+}
