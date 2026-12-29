@@ -149,7 +149,7 @@ body:has(.hero)::before {
 [data-theme=dark] .page-title img {filter: drop-shadow(1px 1px 0 var(--ink))}
 
 /* Writing and the things that live on the desk. */
-.journal {display: grid; grid-template-columns: 1.55fr 1fr; gap: 52px 8%; padding-block: 65px 78px}
+.journal {display: grid; grid-template-columns: 1.55fr 1fr; gap: 52px 8%; padding-block: 35px 78px}
 .section-head {justify-content: space-between; gap: 10px; margin-bottom: 10px}
 h2 {gap: 12px}
 h2 .icon {width: 1.02em; height: 1.02em; stroke-width: 2.4; color: #191a29}
@@ -212,8 +212,9 @@ small span::before {content: "·"; padding-inline: .5em}
 .book-row .first-book {font: 700 1.31rem/1.12 var(--pen); color: var(--accent); margin-top: 7px}
 .collection .book-row + .book-row {border-top: 1px dashed var(--line)}
 .note, .thoughts figure {
+  --slip: #ffefad;
   position: relative; padding: 26px 33px 32px; color: #1c243a; transform: rotate(2deg);
-  background: repeating-linear-gradient(transparent 0 31px, #9cb4c077 31px 32px), #ffefad;
+  background: repeating-linear-gradient(transparent 0 31px, #859cab50 31px 32px), var(--slip);
   box-shadow: 1px 4px 5px #4e422627; transition: transform .25s;
 }
 .note {align-self: center}
@@ -254,10 +255,65 @@ footer span, footer a {gap: 6px}
 .collection .posts a {padding-block: 22px}
 .collection .posts strong {font-size: 1.32rem}
 .empty {padding-top: 1rem; color: var(--muted)}
-.thoughts {display: grid; gap: 52px; max-width: 540px; margin: 65px auto}
-.thoughts figure {transform: rotate(-1.5deg)}
-.thoughts figure:nth-child(even) {transform: rotate(1.5deg)}
+.collection-intro {display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap}
+.shuffle-notes .icon {width: 1em}
+.thoughts {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(295px,100%),1fr)); gap: 52px 36px; margin: 54px 6px}
+.thoughts figure {transform: rotate(-1.3deg); padding: 26px 26px 32px; text-wrap: pretty; align-content: center}
+.thoughts figure[data-pinned] p {text-wrap: balance; text-align: center; font-size: 2.12rem}
+.thoughts figure:nth-child(even) {transform: rotate(1.3deg)}
+.thoughts figure:nth-child(4n+2) {--slip: #d0ebfc}
+.thoughts figure:nth-child(4n+3) {--slip: #ffd7cd}
+.thoughts figure:nth-child(4n+4) {--slip: #d2f0d9}
+[data-theme=dark] :is(.note, .thoughts figure) {background-color: color-mix(in srgb, var(--slip) 82%, #3d455c)}
+.thoughts figure[data-pinned]::before {
+  width: 19px; height: 19px; top: -8px; left: calc(50% - 10px); clip-path: none;
+  background: radial-gradient(circle at 34% 28%, #fff1d7 10%, #f85648 14% 53%, #b52734 56%);
+  border: 2px solid #1c243a; border-radius: 50%; box-shadow: 1px 4px 0 #17223a3d;
+}
 .thoughts figcaption {text-align: right; margin-top: 16px}
+.thoughts a {color: #164984}
+
+/* The same employer mark anchors the homepage line and the career timeline. */
+.work-entry {--size: 56px; --gutter: 22px; position: relative; padding-left: calc(var(--size) + var(--gutter))}
+.work-entry :is(h2,h3) {display: block; font: 800 1.36rem/1.25 Figtree, sans-serif; letter-spacing: -.025em}
+.organization {color: var(--ink)}
+.organization .icon {color: var(--blue); width: .78em; height: .78em; vertical-align: baseline}
+.organization:is(:hover, :focus-visible) {color: var(--accent)}
+.mark {
+  position: absolute; top: 0; left: 0; width: var(--size); height: var(--size); object-fit: contain;
+  background: white; border: 2px solid var(--outline); border-radius: 50%; padding: 8px;
+  box-shadow: 1px 2px 0 var(--shadow); transition: transform .18s;
+}
+.mark[src$="/deepintent.png"] {padding: 0}
+.mark[src$="/flink.png"], .mark[src$="/tcs.png"] {padding: 4px}
+.organization:is(:hover, :focus-visible) .mark {transform: rotate(-6deg)}
+.current-work {
+  display: flex; grid-column: 1 / -1; justify-content: space-between; gap: 12px;
+  align-items: center; padding: 0 0 28px; border-bottom: 1px dashed var(--line); margin-bottom: -9px;
+}
+.current-work .work-entry {--size: 48px; --gutter: 16px}
+.current-work h2 {font-size: 1.13rem; font-weight: 590; letter-spacing: -.01em}
+.current-work .organization {font-weight: 810}
+.current-work p {font-size: .96rem; margin-top: 2px; color: var(--muted)}
+.timeline, .after-hours ul {padding: 0; margin-top: 34px; list-style: none}
+.timeline .work-entry {display: grid; grid-template-columns: 1fr auto; column-gap: 16px}
+.timeline li:not(:last-child) {padding-bottom: 38px}
+.timeline li:not(:last-child)::before {
+  content: ""; position: absolute; top: var(--size); left: calc(var(--size)/2);
+  bottom: 0; border-inline-start: 2px dashed var(--line);
+}
+.timeline small {align-self: center; font-variant-numeric: tabular-nums}
+.timeline p {grid-column: 1 / -1; max-width: 60ch}
+.timeline .role {color: var(--blue); font-weight: 690; margin: 3px 0 8px}
+.timeline p a {text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px}
+.timeline p a:hover {color: var(--accent)}
+.after-hours {margin-top: 3rem}
+.after-hours .lede {margin-top: 9px; font-size: 1.05rem}
+.after-hours ul {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px,100%),1fr)); gap: 25px 36px; margin-top: 25px}
+.after-hours li {--size: 46px; --gutter: 15px; display: flex; flex-direction: column; align-items: start; gap: 6px}
+.after-hours h3 {font-size: 1.18rem}
+.after-hours .more {margin-top: auto; font-size: .9rem}
+.after-hours .more .icon {width: .96em}
 .article {max-width: 720px}
 .article h1 {font: 830 clamp(2rem, 4vw, 3.1rem)/1.1 Figtree, sans-serif; letter-spacing: -.035em}
 .inner > time {font-size: .94rem; color: var(--muted)}
@@ -267,7 +323,8 @@ footer span, footer a {gap: 6px}
 .prose :is(p, ul, pre, blockquote) {margin: 0 0 1.1em}
 .prose ul {padding-left: 1.4em}
 .prose li + li {margin-top: .4em}
-.prose a, .thoughts a {color: var(--blue); text-decoration: underline; text-underline-offset: .16em}
+.prose a, .thoughts a {text-decoration: underline; text-underline-offset: .16em}
+.prose a {color: var(--blue)}
 .prose a:hover {color: var(--accent)}
 .prose img {margin: 1.9rem auto; background: white; border-radius: 10px}
 .prose pre {background: #161725; color: #f8f3e6; padding: 18px 20px; overflow: auto; border-radius: 7px}
@@ -342,7 +399,17 @@ footer span, footer a {gap: 6px}
   .portrait {margin: auto; width: min(77vw, 350px)}
   .ledge {height: min(12vw, 58px)}
   .hero::before {height: min(38vw, 208px); background-size: 141% 100%; background-position: 93% bottom}
-  .journal {padding-block: 42px 60px; gap: 42px; max-width: 510px}
+  .journal {padding-block: 29px 60px; gap: 42px; max-width: 510px}
+  .timeline .work-entry {--size: 44px; --gutter: 14px; display: block}
+  .timeline h2 {font-size: 1.22rem}
+  .timeline small {display: block; margin: 4px 0 6px}
+  .timeline p, .after-hours li {font-size: .96rem}
+  .thoughts {gap: 39px 28px; margin-top: 35px}
+  .collection-intro .lede {font-size: 1.05rem}
+  .current-work {padding-bottom: 20px}
+  .current-work .work-entry {--size: 42px; --gutter: 12px}
+  .current-work h2 {font-size: 1.02rem}
+  .current-work p {font-size: .86rem}
   .repeat {align-self: stretch; margin-top: 12px}
   .player {padding-inline: 21px}
   .section-head {margin-bottom: 6px}
@@ -365,6 +432,10 @@ footer span, footer a {gap: 6px}
   .prose {font-size: 1.045rem}
   .inner h1 {text-wrap: pretty}
   footer {justify-content: center; flex-direction: column-reverse; gap: 14px}
+}
+@media (max-width: 450px) {
+  .current-work {align-items: flex-start; flex-direction: column; gap: 0; padding-bottom: 10px}
+  .current-work .more {margin-left: 54px}
 }
 @media (max-width: 390px) {
   .intro {padding-top: 54px}

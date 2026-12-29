@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ameer’s Portfolio"
+  short_description: "Update Ameer’s bookshelf, notes and work history"
+  default_prompt: "Use $ameeer-portfolio to update my bookshelf, Notes to Self or work history and check the result locally."

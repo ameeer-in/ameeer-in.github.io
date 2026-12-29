@@ -5,9 +5,9 @@ description: A short note about Ameer and where to find him.
 
 ![Ameer standing under a sky full of stars](/assets/img/ameer.jpg)
 
-I’m Ameer. I write software and work on data and backend systems. This is my little public record of what I’m learning, building, debugging, and thinking about.
+I’m Ameer. I [work on data, AI and backend systems](/work/). This is my little public record of what I’m learning, building, debugging, and thinking about.
 
-I read a lot, and I love to write. Sometimes I finish a book and a single line follows me around for days. The short thoughts go in [Subway Thoughts](/thoughts/). The ones that keep growing turn into [blog posts](/posts/).
+I read a lot, and I love to write. Sometimes I finish a book and a single line follows me around for days. The short thoughts go in [Notes to Self](/thoughts/). The ones that keep growing turn into [blog posts](/posts/).
 
 ## How I work
 
